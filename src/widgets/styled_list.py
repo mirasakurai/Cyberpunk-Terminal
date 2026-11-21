@@ -40,7 +40,6 @@ class ItemDelegate(QStyledItemDelegate):
         painter.restore()
 
     def sizeHint(self, option, index):
-        # item height
         return QSize(0, 65)
 
 

@@ -98,6 +98,12 @@ class CyberpunkTerminal(QMainWindow):
                 border: 1px solid {BORDER};
                 border-top: 2px solid {ACCENT_CYAN};
             }}
+            QTabBar::scroller {{
+                width: 0px;
+            }}
+            QTabBar::left-button, QTabBar::right-button {{
+                width: 0px;
+            }}
         """)
         self.tabs.currentChanged.connect(self._on_tab_change)
 
@@ -108,13 +114,13 @@ class CyberpunkTerminal(QMainWindow):
         from core.tabs import Tab
         if self.engine.state.is_tab_enabled(Tab.CONSOLE):
             self._make_hacker_console_tab()
-            self._make_console_tab()
 
         content_lay.addWidget(self.tabs)
 
-        # right panel
         self.right_panel = RightPanel()
-        self.right_panel.setMaximumWidth(400)
+        self.right_panel.setMinimumWidth(300)
+        self.right_panel.setMaximumWidth(600)
+        self.right_panel.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Expanding)
         content_lay.addWidget(self.right_panel)
 
         content_w = QWidget()
@@ -128,7 +134,9 @@ class CyberpunkTerminal(QMainWindow):
 
     def _make_header(self):
         h = QFrame()
-        h.setFixedHeight(50)
+        h.setMinimumHeight(45)
+        h.setMaximumHeight(80)
+        h.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Preferred)
         h.setStyleSheet(f"QFrame {{ background-color: {BG_PANEL}; border-bottom: 2px solid {ACCENT_CYAN}; }}")
 
         lay = QHBoxLayout(h)
@@ -180,7 +188,9 @@ class CyberpunkTerminal(QMainWindow):
         right.layout().addWidget(self.msg_content)
         split.addWidget(right)
 
-        split.setSizes([600, 1200])
+        split.setSizes([1, 2])
+        split.setStretchFactor(0, 1)
+        split.setStretchFactor(1, 2)
         lay.addWidget(split)
 
         # opacity for animation
@@ -216,11 +226,10 @@ class CyberpunkTerminal(QMainWindow):
         self.file_title.setStyleSheet(f"font-size: 40px; font-weight: bold; color: {TEXT_SECONDARY}; letter-spacing: 3px;")
         center_lay.addWidget(self.file_title)
 
-        # metadata
         self.file_meta = QTextBrowser()
         self.file_meta.setReadOnly(True)
-        self.file_meta.setMaximumHeight(120)
-        self.file_meta.setMinimumHeight(120)
+        self.file_meta.setMaximumHeight(150)
+        self.file_meta.setMinimumHeight(100)
         self.file_meta.setStyleSheet(f"QTextBrowser {{ font-size: 16px; color: {TEXT_PRIMARY}; background: transparent; border: none; }}")
         self.file_meta.hide()
         center_lay.addWidget(self.file_meta)
@@ -239,7 +248,8 @@ class CyberpunkTerminal(QMainWindow):
         self.vid_audio = QAudioOutput()
         self.vid_player.setAudioOutput(self.vid_audio)
         self.vid_widget.setStyleSheet(f"QVideoWidget {{ background-color: #1a1a1a; border: 2px solid {ACCENT_CYAN}; }}")
-        self.vid_widget.setMinimumSize(640, 360)
+        self.vid_widget.setMinimumSize(400, 225)
+        self.vid_widget.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
         self.vid_widget.hide()
 
         self.vid_player.errorOccurred.connect(lambda e, s: None)
@@ -315,7 +325,10 @@ class CyberpunkTerminal(QMainWindow):
         center_lay.setStretchFactor(self.aud_widget, 1)
 
         split.addWidget(center)
-        split.setSizes([400, 800, 400])
+        split.setSizes([1, 2, 1])
+        split.setStretchFactor(0, 1)
+        split.setStretchFactor(1, 2)
+        split.setStretchFactor(2, 1)
         lay.addWidget(split)
 
         self.file_opacity = QGraphicsOpacityEffect()
@@ -334,11 +347,11 @@ class CyberpunkTerminal(QMainWindow):
         lbl.setAlignment(Qt.AlignmentFlag.AlignCenter)
         main_lay.addWidget(lbl)
 
-        # grid of site icons
         grid_w = QWidget()
         self.net_grid = QGridLayout(grid_w)
-        self.net_grid.setSpacing(100)
-        self.net_grid.setContentsMargins(30, 30, 30, 30)
+        self.net_grid.setSpacing(50)
+        self.net_grid.setContentsMargins(40, 40, 40, 40)
+        self.net_grid.setAlignment(Qt.AlignmentFlag.AlignCenter)
 
         icons_dir = ROOT / "data" / "sites" / "icons"
         self.site_icons = []
@@ -347,8 +360,11 @@ class CyberpunkTerminal(QMainWindow):
                 if f.suffix.lower() in ['.jpg', '.jpeg', '.png', '.gif']:
                     self.site_icons.append(f)
 
-        icon_sz = 300
         cols = 3
+        icon_sz = 350
+
+        self.site_icon_labels = []
+        self.site_icon_pixmaps = {}
 
         for i, icon_path in enumerate(self.site_icons):
             name = icon_path.stem.replace("_square", "").replace("_icon", "")
@@ -364,17 +380,17 @@ class CyberpunkTerminal(QMainWindow):
 
             pix = QPixmap(str(icon_path))
             if not pix.isNull():
+                self.site_icon_pixmaps[i] = pix
                 scaled = pix.scaled(icon_sz - 4, icon_sz - 4, Qt.AspectRatioMode.KeepAspectRatio, Qt.TransformationMode.SmoothTransformation)
                 lbl.setPixmap(scaled)
+                self.site_icon_labels.append(lbl)
+            else:
+                self.site_icon_labels.append(lbl)
 
-            self.net_grid.addWidget(lbl, i // cols, i % cols)
+            self.net_grid.addWidget(lbl, i // cols, i % cols, alignment=Qt.AlignmentFlag.AlignCenter)
 
-        h_lay = QHBoxLayout()
-        h_lay.addStretch()
-        h_lay.addWidget(grid_w)
-        h_lay.addStretch()
-        main_lay.addLayout(h_lay)
-        main_lay.addStretch()
+        grid_w.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
+        main_lay.addWidget(grid_w)
 
         self.net_opacity = QGraphicsOpacityEffect()
         tab.setGraphicsEffect(self.net_opacity)
@@ -721,11 +737,29 @@ class CyberpunkTerminal(QMainWindow):
 
     def resizeEvent(self, event):
         super().resizeEvent(event)
+        # Recalculate network icon sizes on window resize
+        self._recalc_network_icons()
+        # Web overlay positioning
         if hasattr(self, 'web_overlay') and self.web_overlay.isVisible():
             self.web_overlay.setGeometry(self.rect())
             self.web_view.setGeometry(0, 0, self.width(), self.height())
             self.web_loading.setGeometry(0, 0, self.width(), self.height())
             self.web_close_btn.move(self.width() - 50, 10)
+
+    def _recalc_network_icons(self):
+        if not hasattr(self, 'site_icon_labels') or not hasattr(self, 'site_icon_pixmaps'):
+            return
+
+        available_width = self.tabs.width() - 120
+        cols = 3
+        new_size = max(250, available_width // cols - 30)
+
+        for idx, label in enumerate(self.site_icon_labels):
+            label.setFixedSize(new_size, new_size)
+            if idx in self.site_icon_pixmaps:
+                pixmap = self.site_icon_pixmaps[idx]
+                scaled = pixmap.scaledToWidth(new_size - 4, Qt.TransformationMode.SmoothTransformation)
+                label.setPixmap(scaled)
 
 
 def main():

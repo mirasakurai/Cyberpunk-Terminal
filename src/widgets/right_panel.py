@@ -185,11 +185,11 @@ class RightPanel(QWidget):
         player_layout.setContentsMargins(0, 0, 0, 0)
         player_layout.setSpacing(0)
 
-        # visualizer
         self.visualizer = WaveVisualizer()
-        self.visualizer.setFixedHeight(110)
+        self.visualizer.setMinimumHeight(60)
+        self.visualizer.setMaximumHeight(130)
         self.visualizer.setStyleSheet("background-color: transparent; border: none;")
-        self.visualizer.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
+        self.visualizer.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
         player_layout.addWidget(self.visualizer)
 
         self.analyzer.levels_updated.connect(self.visualizer.set_levels)
@@ -198,27 +198,31 @@ class RightPanel(QWidget):
 
 
         btns = QHBoxLayout()
-        btns.setSpacing(30)
+        btns.setSpacing(20)
         btns.setContentsMargins(0, 0, 0, 0)
         btns.addStretch()
+        icon_size = 40
         self.prev_btn = QPushButton()
-        self.prev_btn.setFixedSize(48, 48)
+        self.prev_btn.setMinimumSize(40, 40)
+        self.prev_btn.setMaximumSize(56, 56)
         self.prev_btn.setIcon(QIcon(str(ASSETS_DIR / "previous.png")))
-        self.prev_btn.setIconSize(QSize(40, 40))
+        self.prev_btn.setIconSize(QSize(icon_size, icon_size))
         self.prev_btn.setStyleSheet("background-color: transparent; border: none;")
         self.prev_btn.clicked.connect(self._prev)
         btns.addWidget(self.prev_btn)
         self.play_btn = QPushButton()
-        self.play_btn.setFixedSize(48, 48)
+        self.play_btn.setMinimumSize(40, 40)
+        self.play_btn.setMaximumSize(56, 56)
         self.play_btn.setIcon(QIcon(str(ASSETS_DIR / "play.png")))
-        self.play_btn.setIconSize(QSize(40, 40))
+        self.play_btn.setIconSize(QSize(icon_size, icon_size))
         self.play_btn.setStyleSheet("background-color: transparent; border: none;")
         self.play_btn.clicked.connect(self._toggle_play)
         btns.addWidget(self.play_btn)
         self.next_btn = QPushButton()
-        self.next_btn.setFixedSize(48, 48)
+        self.next_btn.setMinimumSize(40, 40)
+        self.next_btn.setMaximumSize(56, 56)
         self.next_btn.setIcon(QIcon(str(ASSETS_DIR / "next.png")))
-        self.next_btn.setIconSize(QSize(40, 40))
+        self.next_btn.setIconSize(QSize(icon_size, icon_size))
         self.next_btn.setStyleSheet("background-color: transparent; border: none;")
         self.next_btn.clicked.connect(self._next)
         btns.addWidget(self.next_btn)
@@ -228,10 +232,10 @@ class RightPanel(QWidget):
 
         player_layout.addSpacing(6)
 
-        #song name
         self.song_lbl = ScrollingTextWidget()
-        self.song_lbl.setFixedHeight(24)
-        self.song_lbl.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
+        self.song_lbl.setMinimumHeight(20)
+        self.song_lbl.setMaximumHeight(32)
+        self.song_lbl.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Preferred)
         player_layout.addWidget(self.song_lbl)
 
         layout.addWidget(player_box)

@@ -10,8 +10,8 @@ class SkewedTabBar(QTabBar):
         self.skew = 15  # slant amount
         self.setDrawBase(False)
         self.setExpanding(False)
-        self.setMinimumHeight(60)
-        self.setMaximumHeight(60)
+        self.setMinimumHeight(50)
+        self.setMaximumHeight(70)
 
     def paintEvent(self, event):
         # draw all tabs
@@ -54,9 +54,8 @@ class SkewedTabBar(QTabBar):
         p.drawText(text_rect, Qt.AlignmentFlag.AlignCenter, self.tabText(idx))
 
     def tabSizeHint(self, idx):
-        #tab width
         size = super().tabSizeHint(idx)
-        size.setWidth(max(350, size.width() + 120))
+        size.setWidth(max(200, size.width() + 100))
         size.setHeight(60)
         return size
 
