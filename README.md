@@ -1,268 +1,221 @@
-Cyberpunk Terminal
+# Cyberpunk Terminal
+
+<img width="5120" height="1239" alt="image" src="https://github.com/user-attachments/assets/aa9a54c1-52b5-499d-9be0-3c56a5d9f78a" />
+
 
 A fake terminal in a cyberpunk style. It's meant to be used as a prop for a game: players poke around in someone else's computer, read their chats, open files, browse a few "websites", play music and, if they're lucky, get into the console.
 
+<img width="1780" height="1166" alt="image" src="https://github.com/user-attachments/assets/bf3d2cac-0428-4c00-9541-a21a661a7988" />
+
+
 Everything you see in the terminal comes from plain JSON, HTML and media files, so you can fill it with your own story without touching the code (well, almost: see the notes about paths below).
 
-Installation
+---
 
-You'll need Python 3.
+## Installation
 
-bash
+You'll need **Python 3.10+**
+
+```bash
 cd Cyberpunk_Terminal
 python -m venv venv
 
 # Windows
 venv\Scripts\activate
+
 # macOS / Linux
 source venv/bin/activate
 
 pip install -r requirements.txt
 python main.py
+```
 
+---
 
-Basic settings
+## Telegram Bot Setup
 
-The main config lives in data/config.json:
+The terminal can be controlled via Telegram bot:
 
-json
+1. Create a bot with [@BotFather](https://t.me/BotFather) in Telegram
+2. Copy your bot token
+3. Create `config_tg.json` in the root directory:
+
+```json
 {
-  "enable_console": true,
-  "current_date": "06.08.2045",
-  "current_date_ru": "вт 06.08.2045"
+    "telegram_token": "YOUR_BOT_TOKEN_HERE"
 }
-enable_console: shows or hides the CONSOLE tab. Set it to false if you don't want players to have the console at all (or not yet).
-current_date: the in-game "today", in DD.MM.YYYY format. The terminal uses it wherever it needs to show the current date.
-current_date_ru: the same date with the day of the week, for the places where the interface shows it in Russian.
+```
 
-Messages
+4. Restart the application — the bot will start automatically
+
+---
+
+## General Settings
+
+The main config lives in `data/config.json`:
+
+- **enable_console**: Shows or hides the CONSOLE tab
+- **current_date**: In-game "today" (DD.MM.YYYY format)
+
+---
+
+## Messages
 
 The MESSAGES tab shows chat conversations between characters.
 
-Adding a chat group
-Go to data/messages/.
-Create a folder for the group, e.g. data/messages/MyGroup/. Every folder here becomes its own chat group in the interface.
-Put the conversations inside as JSON files: msg_001.json, msg_002.json and so on.
-Open datapools.py and point MSG_DIR at your folder.
-What a conversation file looks like
+### Adding a chat group
 
-data/messages/MyGroup/msg_001.json:
+1. Go to `data/messages/`
+2. Create a folder: `data/messages/MyGroup/`
+3. Add JSON files inside: `msg_001.json`, `msg_002.json`, etc.
+4. Update `MSG_DIR` in `datapools.py`
 
-json
-{
-  "id": "msg_001",
-  "subject": "conversation topic",
-  "participants": ["nick1", "nick2"],
-  "date": "2045-07-19",
-  "thread": [
-    {
-      "sender": "nick1",
-      "timestamp": "2045-07-19 13:02",
-      "text": "message text"
-    },
-    {
-      "sender": "nick2",
-      "timestamp": "2045-07-19 13:05",
-      "text": "reply",
-      "image": "photo.jpg"
-    },
-    {
-      "sender": "nick1",
-      "timestamp": "2045-07-19 13:10",
-      "text": "more text",
-      "video": "clip.mp4"
-    }
-  ]
-}
+### Message file format
 
-What each field does:
+**Fields:**
+- **id**: Conversation ID (used for sorting: msg_001 above msg_002)
+- **subject**: Title shown in chat list
+- **participants**: Who's in the chat
+- **date**: When conversation started
+- **thread**: Messages array with:
+  - **sender**: Who wrote it
+  - **timestamp**: When sent
+  - **text**: Message content
+  - **image / video** (optional): Media files
 
-id: the conversation's ID. Chats are sorted by it from top to bottom, so msg_001 will be above msg_002.
-subject: the title you see in the chat list.
-participants: who's in the chat.
-date: when the conversation started.
-thread: the messages themselves, in the order they were sent. Each message has:
-sender: the nickname of whoever wrote it
-timestamp: when it was sent
-text: the message itself
-image / video (optional): an attached picture or video
+To attach media, drop the file in the same folder and reference it by name.
 
-To attach media, drop the file into the same folder as the JSON and write its name (or a path relative to that folder) in image or video.
+### Character colors
 
-Giving each character a color
+Each participant can have their own color. Set them in `ui.py`:
+---
 
-Every participant can have their own color in the chat. The colors are set in ui.py, in self.colors:
+## Files
 
-python
-self.colors = {
-    'shtanga': ACCENT_CYAN,
-    'sh0v': "#004D00",
-    'rjjavii': "#310000",
-    'in3y': "#003441",
-    'pr4vyi': "#4B2900",
-    'lev4y4': "#440044",
-    'k0styashhhhka': "#473333",
-    're_ey': "#8AC57E",
-    'tiktik': "#0B2E11",
-}
+The FILES tab shows the victim's documents: notes, photos, videos, audio recordings.
 
-Files
+### Adding a collection
 
-The FILES tab is the victim's documents: notes, photos, videos, audio recordings.
+1. Go to `data/files/`
+2. Create a folder: `data/files/MyCollection/`
+3. Add JSON files: `file_001.json`, `file_002.json`, etc.
+4. Update file path in `datapools.py`
 
-Adding a collection
-Go to data/files/.
-Create a folder, e.g. data/files/MyCollection/.
-Add a JSON file for each document: file_001.json, file_002.json...
-Open datapools.py and point the files path at your folder.
-What a file looks like
+**Fields:**
+- **name**: File name shown in list
+- **type**: File type
+- **size**: Cosmetic (write what looks believable)
+- **date**: "Modified" date
+- **content**: Text shown when opened
 
-data/files/MyCollection/file_001.json:
+For media files (images, videos, audio), add:
 
-json
-{
-  "id": "file_001",
-  "name": "filename.txt",
-  "type": "text",
-  "size": "2.4 MB",
-  "date": "2045-08-06 14:20",
-  "content": "file text content"
-}
-name: the file name shown in the list.
-type: what kind of file it is.
-size: purely cosmetic, write whatever looks believable.
-date: when the file was "modified".
-content: the text you see when you open it.
-
-If the file should be a picture, a video or a recording, add the matching field with a relative path:
-
-json
+```json
 "image": "photo.jpg",
 "video": "clip.mp4",
 "audio": "voice_note.mp3"
+```
 
-Music
+---
+
+## Music
 
 The music player sits on the right side of the terminal.
 
-Go to data/music/.
-Create a folder for the playlist, e.g. data/music/MyPlaylist/.
-Drop the MP3 or WAV files straight into it.
-Open right_panel.py and point MUSIC_DIR at that folder.
+1. Go to `data/music/`
+2. Create a folder: `data/music/MyPlaylist/`
+3. Drop MP3 or WAV files directly into it
+4. Update `MUSIC_DIR` in `right_panel.py`
 
-Websites
+---
 
-Honest disclaimer: I generated all the websites with AI. I tried building them by hand and gave up, sorry :)
+## Websites
 
-Each site is a separate HTML file. When a player clicks one, it opens in an overlay on top of the terminal. Since they're just regular HTML, you can edit them however you want.
+Each site is a separate HTML file. When a player clicks one, it opens in an overlay.
 
-To add a site, put a new HTML file into data/sites/, e.g. data/sites/my_website.html.
+1. Create HTML file: `data/sites/my_website.html`
+2. Edit it like any regular HTML
+3. It appears as a clickable icon in the NETWORK tab
 
-Console
+*Note: The included sites were AI-generated.*
 
-The console is the most "hacker" part of the terminal. Players can walk through the victim's file system, read files, decode strings and check network info. You can turn it off entirely in data/config.json.
+---
 
-How you get into the console
+## Console
 
-The console doesn't open right away. You get in in a few stages:
+Turn it off in `data/config.json` if needed.
 
-LOCKED. This is where the console starts. Players don't type a password by hand: instead they do a skill check in the game. If they pass, the game master presses the green button; if not, the red one. (Later this will be done through a Telegram bot command instead of buttons.)
-ANIMATING. Right after the button, the password "gets cracked" on screen. If the check passed, the animation ends on the real password from console_config.json. If it failed, it's just random digits.
-AWAITING_CONFIRMATION. When the animation finishes, the terminal waits for someone to press >.
-✅ If the password is right, you are inside
-❌ If it's wrong, an "access denied" message appears, and the console stays locked until the end of the session.
+### Authentication stages
 
-AUTHORIZED. The console is open and you can run commands. It stays unlocked for the rest of the session.
+The console opens in stages via Telegram bot commands:
 
-Console settings
+| Stage | Description |
+|-------|-------------|
+| **LOCKED** | Starting state. Control via `/success` or `/fail` |
+| **ANIMATING** | Password "cracks" on screen |
+| **AWAITING_CONFIRMATION** | Waiting for `>` button press |
+| **AUTHORIZED** | Console open, can run commands |
+| **DENIED** | Wrong password, console stays locked |
 
-Everything about the console is configured in data/console_config.json:
+### Console settings
 
-json
-{
-  "correct_password": "492754",
-  "sudo_password": "N3bul0sa",
-  "username": "kryss",
-  "hostname": "DANGER-PC",
-  "startup_message": "Welcome to NOX. Type 'help' for available commands.",
-  "network_interfaces": [
-    {
-      "name": "lo",
-      "ip": "127.0.0.1",
-      "mask": "255.0.0.0",
-      "status": "UP",
-      "mac": "00:00:00:00:00:00"
-    },
-    {
-      "name": "eth0",
-      "ip": "10.42.0.15",
-      "mask": "255.255.0.0",
-      "status": "UP",
-      "mac": "4A:7E:2C:91:F3:08"
-    }
-  ],
-  "protected_files": {
-    "/home/operator/secret.txt": "shadow42"
-  },
-  "sudo_files": [
-    "/home/operator/cameras.feed"
-  ]
+Everything is in `data/console_config.json`:
+
+**Fields:**
+- **correct_password**: Password shown at end of successful animation
+- **sudo_password**: For sudo command (hide in story)
+- **username** / **hostname**: Shown in prompt as `username@hostname:path$`
+- **startup_message**: First line after getting in
+- **network_interfaces**: What `ip a` shows. Each has: `id`, `name`, `ip`, `mask`, `status` (UP/DOWN), `mac`
+- **protected_files**: Files with their own password
+- **sudo_files**: Files requiring sudo
+
+---
+
+##  Telegram Bot Commands
+
+### Authentication
+
+- **`/success`** — Shows correct password animation (from `correct_password`)
+- **`/fail`** — Shows wrong password animation (random digits)
+
+### Interface management
+
+**`/interface`** — Manage network interfaces
+
+Flow:
+1. Bot shows all interfaces with current status
+2. You enter interface ID
+3. Bot shows details with `/up` or `/down` buttons
+4. Status changes **temporarily** (in memory only)
+5. Changes show immediately in `ip a` command
+
+---
+
+## Locked Files
+
+Two ways to lock files:
+
+### Password-protected files
+
+Add to `protected_files` in config:
+
+```json
+"protected_files": {
+  "/home/pablo/secret.txt": "mypassword"
 }
-correct_password: the password that shows up at the end of the animation when the check passes.
-sudo_password: the password for the sudo command. Players won't get it automatically, so hide it somewhere in the story (in a chat, a file, a website...).
-username and hostname: shown in the prompt as username@hostname:path$.
-startup_message: the first line players see after getting in.
-network_interfaces: what the ip a command prints. Each interface has a name (lo, eth0...), an IP, a subnet mask, a status (UP/DOWN) and a MAC address.
-protected_files: files that ask for their own password. Format: "path": "password".
-sudo_files: files that can only be read with sudo.
+```
 
-Commands
+When player runs `cat secret.txt`, console asks for password. Right password shows file, wrong gives "access denied".
 
-These work once the console is unlocked:
+### Sudo files
 
-Command	What it does
-help	Lists all commands
-pwd	Shows which folder you're in
-ls [DIR]	Lists a folder's contents
-ls -a [DIR]	Same, but also shows hidden files
-cd [DIR]	Moves to a folder: cd /home/operator, cd .., cd ~
-cat FILE	Shows a file's contents (unless it's password-protected or needs sudo)
-ip a	Shows network interfaces
-sudo COMMAND	Runs a command as admin (asks for the sudo password)
-decode TYPE STRING	Decodes a string from base64, hex or rot13
-clear	Clears the screen
-cowsay MESSAGE	An ASCII cow says your message. Just because
+Add to `sudo_files` in config:
 
-decode examples:
+```json
+"sudo_files": [
+  "/home/pablo/cameras.feed"
+]
+```
 
-decode base64 SGVsbG8gV29ybGQ=
-decode hex 48656C6C6F
-decode rot13 Uryyb
-
-
-Locked files
-
-There are two ways to lock a file, and you can use them as different levels of difficulty.
-
-Password-protected files (protected_files):
-
-When you cat one, the console asks password required:.
-The right password shows the file; a wrong one gives access denied.
-Each file has its own password, so you can hide them all over the story.
-
-Sudo files (sudo_files):
-
-A plain cat returns sudo required.
-You need sudo cat /path/to/file, and then the sudo_password.
-
-
-The console's file system
-
-The console doesn't touch your real disk. Its file system is fake and lives in data/console/:
-
-In the console, paths start with /home, e.g. /home/operator/.
-On disk, those files are in data/console/home/. So /home/operator/secret.txt in the console is data/console/home/operator/secret.txt on disk.
-Relative paths work: ., .., ~ (the home folder).
-You can't get out above /home, so players can't wander into your real files.
-
-To fill the console with content, just create folders and files in data/console/home/, and they'll show up in ls.
+Plain `cat` returns "sudo required". Must use `sudo cat /path/to/file` and enter `sudo_password`.
