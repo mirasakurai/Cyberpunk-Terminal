@@ -1,0 +1,132 @@
+╔══════════════════════════════════════════════════════════════╗
+║  INTRUSION DETECTION SYSTEM                                  ║
+║  module: ##### НУЛЕВОЙ ДЕНЬ #####                            ║
+║  status: ACTIVE                                              ║
+║  blocked: 19                                                 ║
+╚══════════════════════════════════════════════════════════════╝
+
+[2045-07-15 22:14:33] ■ ALERT
+  src: Кайраку // публичный терминал
+  method: SSH bruteforce
+  status: BLOCKED
+  >> attempt: 1/19
+
+[2045-07-16 01:47:22] ■ ALERT
+  src: Кайраку // публичный терминал
+  method: port_scan [1-1024]
+  status: BLOCKED
+  >> attempt: 2/19
+  >> [INTERCEPT] "какого хрена у него стоит"
+
+[2045-07-16 03:02:18] ■ ALERT
+  src: Кайраку // публичный терминал
+  method: exploit CVE-2044-7788
+  status: BLOCKED
+  >> attempt: 3/19
+
+[2045-07-17 19:33:45] ■ ALERT
+  src: Кайраку // VPN relay
+  method: DNS tunneling
+  status: BLOCKED
+  >> attempt: 4/19
+  >> [INTERCEPT] "сука"
+
+[2045-07-18 04:12:09] ■ ALERT
+  src: Кайраку // мобильная сеть
+  method: MITM injection
+  status: BLOCKED
+  >> attempt: 5/19
+
+[2045-07-18 04:15:33] ■ ALERT
+  src: Кайраку // мобильная сеть
+  method: SSL downgrade
+  status: BLOCKED
+  >> attempt: 6/19
+  >> [INTERCEPT] "да ты издеваешься"
+
+[2045-07-19 11:28:47] ■ ALERT
+  src: Кайраку // корп.прокси Militech
+  method: kernel_exploit [0day]
+  status: BLOCKED
+  >> attempt: 7/19
+  >> [INTERCEPT] "откуда у этого мудака такая защита"
+
+[2045-07-20 16:44:21] ■ ALERT
+  src: Кайраку // Tor exit node
+  method: memory injection
+  status: BLOCKED
+  >> attempt: 8/19
+
+[2045-07-21 02:08:55] ■ ALERT
+  src: Кайраку // публичный терминал
+  method: firmware backdoor
+  status: BLOCKED
+  >> attempt: 9/19
+  >> [INTERCEPT] "ПИЗДЕЦ"
+
+[2045-07-22 20:17:03] ■ ALERT
+  src: Кайраку // спутниковый канал
+  method: side-channel attack
+  status: BLOCKED
+  >> attempt: 10/19
+
+[2045-07-23 08:33:19] ■ ALERT
+  src: Кайраку // взломанный роутер соседа
+  method: ARP spoofing
+  status: BLOCKED
+  >> attempt: 11/19
+  >> [INTERCEPT] "я найду кто ему это поставил и убью"
+
+[2045-07-24 14:52:41] ■ ALERT
+  src: Кайраку // публичный терминал
+  method: social_eng [fake update]
+  status: BLOCKED
+  >> attempt: 12/19
+
+[2045-07-25 03:21:08] ■ ALERT
+  src: Кайраку // дрон-ретранслятор
+  method: RF injection
+  status: BLOCKED
+  >> attempt: 13/19
+  >> [INTERCEPT] "13 блять конечно"
+
+[2045-07-26 17:09:34] ■ ALERT
+  src: Кайраку // публичный терминал
+  method: ICE_breaker v3 [custom]
+  status: BLOCKED
+  >> attempt: 14/19
+
+[2045-07-27 09:45:22] ■ ALERT
+  src: Кайраку // мобильная сеть
+  method: quantum decrypt
+  status: BLOCKED
+  >> attempt: 15/19
+  >> [INTERCEPT] "это невозможно это просто невозможно"
+
+[2045-07-28 21:33:17] ■ ALERT
+  src: Кайраку // корп.прокси Arasaka
+  method: blackwall_fragment
+  status: BLOCKED
+  >> attempt: 16/19
+  >> [INTERCEPT] "АРАСАКА НЕ ПОМОГЛА"
+
+[2045-07-29 06:18:44] ■ ALERT
+  src: Кайраку // physical_access [denied]
+  method: USB implant
+  status: BLOCKED
+  >> attempt: 17/19
+
+[2045-07-30 12:27:59] ■ ALERT
+  src: Кайраку // публичный терминал
+  method: combined_vector
+  status: BLOCKED
+  >> attempt: 18/19
+  >> [INTERCEPT] "я ебал нулевой день"
+
+[2045-07-31 19:28:47] ■ ALERT
+  src: Кайраку // публичная сеть
+  method: full_spectrum [last resort]
+  status: BLOCKED
+  >> attempt: 19/19
+  >> [INTERCEPT] "я сегодня набухаюсь"
+

@@ -7,14 +7,13 @@ from core.theme import BG_TAB, ACCENT_CYAN, TEXT_SECONDARY, BORDER, BG_DARK
 class SkewedTabBar(QTabBar):
     def __init__(self, parent=None):
         super().__init__(parent)
-        self.skew = 15  # slant amount
+        self.skew = 15  #amount
         self.setDrawBase(False)
         self.setExpanding(False)
         self.setMinimumHeight(50)
         self.setMaximumHeight(70)
 
     def paintEvent(self, event):
-        # draw all tabs
         p = QPainter(self)
         p.setRenderHint(QPainter.RenderHint.Antialiasing)
         p.fillRect(self.rect(), QColor(BG_DARK))
@@ -32,8 +31,6 @@ class SkewedTabBar(QTabBar):
         path.lineTo(rect.right(), rect.bottom())
         path.lineTo(rect.left(), rect.bottom())
         path.closeSubpath()
-
-        #color active tab cyan
         if current:
             p.fillPath(path, QColor(ACCENT_CYAN))
             p.setPen(QPen(QColor(ACCENT_CYAN), 2))

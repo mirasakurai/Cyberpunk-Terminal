@@ -12,7 +12,7 @@ ROOT = Path(__file__).parent.parent
 CONFIG = ROOT / "data" / "config.json"
 NET = ROOT / "data" / "net.json"
 
-# main engine that handles everything
+# main engine
 class Engine:
     def __init__(self):
         self.state = AppState()
@@ -37,7 +37,7 @@ class Engine:
 
     # navigation
     def navigate(self, name):
-        # go to tab by name
+        #go to tab by name
         try:
             t = Tab(name)
         except ValueError:
@@ -68,7 +68,7 @@ class Engine:
 
     # console auth
     def start_console_animating(self):
-        # start password animation
+        # tart password animation
         self.state.set_console_stage(ConsoleAuth.ANIMATING)
         pwd = self.access.get_console_password()
         self.events.emit("console_auth_animation", {"password": pwd, "will_succeed": True})

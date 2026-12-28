@@ -1,8 +1,11 @@
-# audio analyzer - FFT for visualizer
-
 import numpy as np
 from PyQt6.QtCore import QObject, pyqtSignal
-from PyQt6.QtMultimedia import QAudioBufferOutput
+
+try:
+    from PyQt6.QtMultimedia import QAudioBufferOutput
+except ImportError:
+    class QAudioBufferOutput(QObject):
+        audioBufferReceived = pyqtSignal(object)
 
 
 class AudioAnalyzer(QObject):

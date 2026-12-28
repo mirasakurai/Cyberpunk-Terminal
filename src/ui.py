@@ -1,4 +1,4 @@
-# main ui - edex style terminal
+#main window
 
 import sys
 import random
@@ -20,7 +20,6 @@ from widgets import SkewedTabBar, StyledListWidget, RightPanel
 from widgets.console_widget import ConsoleWidget
 from core.theme import BG_DARK, BG_PANEL, ACCENT_CYAN, TEXT_PRIMARY, TEXT_SECONDARY, BORDER
 
-# project root
 ROOT = Path(__file__).parent.parent
 
 
@@ -50,16 +49,22 @@ class CyberpunkTerminal(QMainWindow):
         self.sid = f"{random.randint(1000,9999):04X}-{random.randint(0,255):02X}{random.randint(0,255):02X}"
 
         # colors for chat participants
-        self.colors = { 
-            'shtanga': ACCENT_CYAN,
-            'sh0v': "#004D00",
-            'rjjavii': "#310000",
-            'in3y': "#003441",
-            'pr4vyi': "#4B2900",
-            'lev4y4': "#440044",
-            'k0styashhhhka': "#473333",
-            're_ey': "#8AC57E",
-            'tiktik': "#0B2E11",
+        self.colors = {
+            'ByteBuddy_AI': "#004D00",
+            'GuildBot': "#440044",
+            'Korpus9_Management': "#8AC57E",
+            'Marta Veis': "#0B2E11",
+            'NetBank_Notify': "#FF6B35",
+            'NightSeat': "#004E89",
+            'QuickBite_Delivery': "#9D00FF",
+            'ZeroKool_99': "#00CED1",
+            'anon_4471': "#FFD700",
+            'byte_grandpa': "#32CD32",
+            'chrome_vulture': "#FF4500",
+            'kitty_byte': "#1E90FF",
+            'maria_herrington': "#DC143C",
+            'unknown_5521': "#9370DB",
+            'xXDarkRonin_Xx': "#8B0000",
         }
 
         self._init_ui()
@@ -81,15 +86,15 @@ class CyberpunkTerminal(QMainWindow):
         main_lay.setContentsMargins(0, 0, 0, 0)
         main_lay.setSpacing(0)
 
-        # header
+        #header
         main_lay.addWidget(self._make_header())
 
-        # content
+        #content
         content_lay = QHBoxLayout()
         content_lay.setContentsMargins(0, 0, 0, 0)
         content_lay.setSpacing(0)
 
-        # tabs
+        #tabs
         self.tabs = QTabWidget()
         self.tabs.setTabBar(SkewedTabBar())
         self.tabs.setStyleSheet(f"""
@@ -152,11 +157,9 @@ class CyberpunkTerminal(QMainWindow):
         # helper for creating panels
         p = QFrame()
         p.setStyleSheet(f"QFrame {{ background-color: {BG_PANEL}; border: 1px solid {BORDER}; }}")
-
         lay = QVBoxLayout(p)
         lay.setContentsMargins(20, 15, 20, 15)
         lay.setSpacing(15)
-
         lbl = QLabel(title)
         lbl.setStyleSheet(f"font-size: 40px; font-weight: bold; color: {TEXT_SECONDARY}; letter-spacing: 3px;")
         lay.addWidget(lbl)
@@ -169,7 +172,6 @@ class CyberpunkTerminal(QMainWindow):
         lay = QHBoxLayout(tab)
         lay.setContentsMargins(0, 0, 0, 0)
         lay.setSpacing(0)
-
         split = QSplitter(Qt.Orientation.Horizontal)
 
         # left - list
@@ -197,7 +199,6 @@ class CyberpunkTerminal(QMainWindow):
         self.msg_opacity = QGraphicsOpacityEffect()
         tab.setGraphicsEffect(self.msg_opacity)
         self.msg_opacity.setOpacity(1.0)
-
         self.tabs.addTab(tab, "◆  MESSAGES")
 
     def _make_files_tab(self):
@@ -221,11 +222,9 @@ class CyberpunkTerminal(QMainWindow):
         center_lay = QVBoxLayout(center)
         center_lay.setContentsMargins(20, 15, 20, 15)
         center_lay.setSpacing(15)
-
         self.file_title = QLabel("CONTENT")
         self.file_title.setStyleSheet(f"font-size: 40px; font-weight: bold; color: {TEXT_SECONDARY}; letter-spacing: 3px;")
         center_lay.addWidget(self.file_title)
-
         self.file_meta = QTextBrowser()
         self.file_meta.setReadOnly(True)
         self.file_meta.setMaximumHeight(150)
@@ -251,7 +250,6 @@ class CyberpunkTerminal(QMainWindow):
         self.vid_widget.setMinimumSize(400, 225)
         self.vid_widget.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
         self.vid_widget.hide()
-
         self.vid_player.errorOccurred.connect(lambda e, s: None)
         self.vid_player.mediaStatusChanged.connect(self._on_vid_status)
         self.vid_player.playbackStateChanged.connect(self._on_vid_state)
@@ -272,7 +270,6 @@ class CyberpunkTerminal(QMainWindow):
         self.vid_btn.clicked.connect(self._toggle_vid)
         vid_ctrl_lay.addWidget(self.vid_btn)
         vid_ctrl_lay.addStretch()
-
         self.vid_ctrl = vid_ctrl
         self.vid_ctrl.hide()
         center_lay.addWidget(self.vid_ctrl)
@@ -281,7 +278,6 @@ class CyberpunkTerminal(QMainWindow):
         self.aud_player = QMediaPlayer()
         self.aud_out = QAudioOutput()
         self.aud_player.setAudioOutput(self.aud_out)
-
         self.aud_player.playbackStateChanged.connect(self._on_aud_state)
         self.aud_player.mediaStatusChanged.connect(self._on_aud_status)
         self.aud_player.errorOccurred.connect(lambda e, s: None)
@@ -291,11 +287,9 @@ class CyberpunkTerminal(QMainWindow):
         aud_lay = QVBoxLayout(self.aud_widget)
         aud_lay.setContentsMargins(0, 20, 0, 20)
         aud_lay.setSpacing(15)
-
         aud_container = QWidget()
         aud_c_lay = QHBoxLayout(aud_container)
         aud_c_lay.addStretch()
-
         self.aud_btn = QPushButton("▶")
         self.aud_btn.setFixedSize(80, 80)
         self.aud_btn.setStyleSheet(f"""
@@ -307,13 +301,11 @@ class CyberpunkTerminal(QMainWindow):
         aud_c_lay.addWidget(self.aud_btn, alignment=Qt.AlignmentFlag.AlignCenter)
         aud_c_lay.addStretch()
         aud_lay.addWidget(aud_container)
-
         self.aud_name = QLabel("Select a track")
         self.aud_name.setStyleSheet(f"QLabel {{ color: {TEXT_PRIMARY}; font-size: 16px; font-weight: bold; }}")
         self.aud_name.setAlignment(Qt.AlignmentFlag.AlignCenter)
         aud_lay.addWidget(self.aud_name)
         aud_lay.addStretch()
-
         self.aud_widget.hide()
         center_lay.addWidget(self.aud_widget)
 
@@ -330,23 +322,21 @@ class CyberpunkTerminal(QMainWindow):
         split.setStretchFactor(1, 2)
         split.setStretchFactor(2, 1)
         lay.addWidget(split)
-
         self.file_opacity = QGraphicsOpacityEffect()
         tab.setGraphicsEffect(self.file_opacity)
         self.file_opacity.setOpacity(1.0)
 
+    
         self.tabs.addTab(tab, "▢  FILES")
 
     def _make_network_tab(self):
         tab = QWidget()
         main_lay = QVBoxLayout(tab)
         main_lay.setContentsMargins(20, 20, 20, 20)
-
         lbl = QLabel("NETWORK MAP")
         lbl.setStyleSheet(f"font-size: 40px; font-weight: bold; color: {TEXT_SECONDARY};")
         lbl.setAlignment(Qt.AlignmentFlag.AlignCenter)
         main_lay.addWidget(lbl)
-
         grid_w = QWidget()
         self.net_grid = QGridLayout(grid_w)
         self.net_grid.setSpacing(50)
@@ -369,7 +359,6 @@ class CyberpunkTerminal(QMainWindow):
         for i, icon_path in enumerate(self.site_icons):
             name = icon_path.stem.replace("_square", "").replace("_icon", "")
             html_path = ROOT / "data" / "sites" / f"{name}.html"
-
             lbl = QLabel()
             lbl.setAlignment(Qt.AlignmentFlag.AlignCenter)
             lbl.setFixedSize(icon_sz, icon_sz)
@@ -377,7 +366,6 @@ class CyberpunkTerminal(QMainWindow):
             lbl.setStyleSheet(f"QLabel {{ background-color: {BG_PANEL}; border: 2px solid {BORDER}; }} QLabel:hover {{ border: 2px solid {ACCENT_CYAN}; }}")
             lbl.setProperty("html_path", str(html_path))
             lbl.mousePressEvent = lambda e, p=html_path: self._open_site(p)
-
             pix = QPixmap(str(icon_path))
             if not pix.isNull():
                 self.site_icon_pixmaps[i] = pix
@@ -403,10 +391,8 @@ class CyberpunkTerminal(QMainWindow):
         lay = QVBoxLayout(tab)
         lay.setContentsMargins(0, 0, 0, 0)
         lay.setSpacing(0)
-
         self.hacker_console = ConsoleWidget(self)
         lay.addWidget(self.hacker_console)
-
         self.console_opacity = QGraphicsOpacityEffect()
         tab.setGraphicsEffect(self.console_opacity)
         self.console_opacity.setOpacity(1.0)
@@ -417,12 +403,10 @@ class CyberpunkTerminal(QMainWindow):
         tab = QWidget()
         lay = QVBoxLayout(tab)
         lay.setContentsMargins(20, 20, 20, 20)
-
         lbl = QLabel("CONSOLE ACCESS")
         lbl.setStyleSheet(f"font-size: 40px; font-weight: bold; color: {TEXT_SECONDARY};")
         lbl.setAlignment(Qt.AlignmentFlag.AlignCenter)
         lay.addWidget(lbl)
-
         self.console_opacity = QGraphicsOpacityEffect()
         tab.setGraphicsEffect(self.console_opacity)
         self.console_opacity.setOpacity(1.0)
@@ -432,37 +416,29 @@ class CyberpunkTerminal(QMainWindow):
     def _make_statusbar(self):
         sb = QStatusBar()
         sb.setStyleSheet(f"QStatusBar {{ background-color: {BG_PANEL}; color: {TEXT_SECONDARY}; border-top: 1px solid {BORDER}; font-size: 45px; }}")
-
         sb.addWidget(QLabel("v1.0.0"))
         sb.addWidget(QLabel(f"SESSION: {self.sid}"))
         sb.addPermanentWidget(QLabel(f"ID: {self.sid[:4]}"))
-
         self.setStatusBar(sb)
 
     def _setup_web_overlay(self):
-        # overlay for opening sites
+        #overlay for opening sites
         self.web_overlay = QFrame(self)
         self.web_overlay.setStyleSheet(f"QFrame {{ background-color: {BG_DARK}; }}")
         self.web_overlay.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
-
         self.web_opacity = QGraphicsOpacityEffect()
         self.web_overlay.setGraphicsEffect(self.web_opacity)
         self.web_opacity.setOpacity(0.0)
         self.web_overlay.hide()
-
         self.web_view = QWebEngineView(self.web_overlay)
-
         from PyQt6.QtWebEngineCore import QWebEngineProfile
         prof = self.web_view.page().profile()
         prof.setHttpCacheType(QWebEngineProfile.HttpCacheType.NoCache)
-
         self.web_view.setStyleSheet(f"QWebEngineView {{ background-color: {BG_DARK}; border: none; margin: 0; padding: 0; }}")
-
         self.web_loading = QLabel("Loading...", self.web_overlay)
         self.web_loading.setStyleSheet(f"QLabel {{ background-color: {BG_DARK}; color: {ACCENT_CYAN}; font-size: 18px; border: none; }}")
         self.web_loading.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.web_loading.hide()
-
         self.web_view.loadStarted.connect(self._on_web_start)
         self.web_view.loadFinished.connect(self._on_web_finish)
 
@@ -531,7 +507,6 @@ class CyberpunkTerminal(QMainWindow):
                     # convert to file:// url
                     img = 'file:///' + Path(img).resolve().as_posix()
                 html += f'<img src="{img}" class="image">'
-
             html += '</div>'
 
         self.msg_content.setHtml(html)
@@ -600,7 +575,7 @@ class CyberpunkTerminal(QMainWindow):
         if data.get('image'):
             img = data['image']
             if not img.startswith('file://'):
-                # convert to file:// url
+                # convert to file:// url    - probablu not needed 
                 img = 'file:///' + Path(img).resolve().as_posix()
             html += f'<img src="{img}" class="image">'
         else:
@@ -701,8 +676,7 @@ class CyberpunkTerminal(QMainWindow):
             self.load_timer.stop()
         self.web_loading.hide()
         self.web_view.show()
-
-        # kill heavy animations
+        # kill heavy animations because i dont know how to make them more efficient lol
         css = "* { animation-duration: 0s !important; transition-duration: 0s !important; } body { scroll-behavior: auto !important; } * { backdrop-filter: none !important; }"
         js = f"(function(){{ const s = document.createElement('style'); s.textContent = `{css}`; document.head.appendChild(s); }})();"
         self.web_view.page().runJavaScript(js)
@@ -737,9 +711,8 @@ class CyberpunkTerminal(QMainWindow):
 
     def resizeEvent(self, event):
         super().resizeEvent(event)
-        # Recalculate network icon sizes on window resize
         self._recalc_network_icons()
-        # Web overlay positioning
+        #web overlay positioning
         if hasattr(self, 'web_overlay') and self.web_overlay.isVisible():
             self.web_overlay.setGeometry(self.rect())
             self.web_view.setGeometry(0, 0, self.width(), self.height())
@@ -778,6 +751,26 @@ def main():
 
         win = CyberpunkTerminal()
         win.show()
+
+        #Start Telegram bot
+        try:
+            from telegram_bot import TelegramBot
+            config_path = ROOT / "config_tg.json"
+            if config_path.exists():
+                import json
+                with open(config_path, 'r') as f:
+                    config = json.load(f)
+                token = config.get("telegram_token")
+                if token:
+                    bot = TelegramBot(token)
+                    if hasattr(win, 'hacker_console'):
+                        bot.set_console(win.hacker_console)
+                    bot.start()
+                    print("[TelegramBot] Bot started successfully")
+        except ImportError as e:
+            print(f"[TelegramBot] python-telegram-bot not installed: {e}")
+        except Exception as e:
+            print(f"[TelegramBot] Failed to start: {e}")
 
         sys.exit(app.exec())
     except Exception as e:

@@ -12,7 +12,7 @@ CONSOLE_ROOT = ROOT / "data" / "console"
 class VirtualFilesystem:
 
     def __init__(self):
-        self.current_path = "/home/operator"
+        self.current_path = "/home/pablo"
         self.root_path = CONSOLE_ROOT
         self.virtual_root = "/home"
 
@@ -133,9 +133,29 @@ class ConsoleSystem:
 
         # Файлы, защищённые паролем (виртуальный путь -> пароль)
         self.protected_files = self.config.get("protected_files", {})
-
-        # Файлы, требующие sudo
         self.sudo_files = self.config.get("sudo_files", [])
+
+
+        #copy from config so changes are temporary
+        self.interface_states = {}
+        for iface in self.config.get("network_interfaces", []):
+            self.interface_states[iface.get("id")] = iface.get("status", "UP")
+
+    def get_interfaces(self) -> List[Dict]:
+        #return interfaces with current runtime states
+        interfaces = []
+        for iface in self.config.get("network_interfaces", []):
+            iface_copy = iface.copy()
+            iface_copy["status"] = self.interface_states.get(iface.get("id"), "UP")
+            interfaces.append(iface_copy)
+        return interfaces
+
+    def set_interface_status(self, iface_id: int, status: str) -> bool:
+        #change interface status in memory only
+        if iface_id in self.interface_states:
+            self.interface_states[iface_id] = status
+            return True
+        return False
 
     def _load_config(self) -> Dict:
         config_path = ROOT / "data" / "console_config.json"
@@ -164,8 +184,10 @@ class ConsoleSystem:
         return ""
 
     def get_prompt(self) -> str:
-        if self.password_mode:
+        if self.password_mode == 'sudo':
             return "[sudo] password: "
+        if self.password_mode == 'file':
+            return "password: "
 
         user = "root" if self.has_sudo else self.config.get("username", "user")
         host = self.config.get("hostname", "system")
@@ -257,18 +279,23 @@ class ConsoleSystem:
             return "access denied"
 
     def _cmd_help(self) -> str:
-        return """Available commands:
-  help                    Show this message
-  pwd                     Print working directory
-  ls [DIR]                List directory contents
-  ls -a [DIR]             List all files (including hidden)
-  cd [DIR]                Change directory
-  cat FILE                Display file contents
-  decode TYPE STRING      Decode string (base64, hex, rot13)
-  ip a                    Show network interfaces
-  sudo COMMAND            Run command with elevated privileges
-  clear                   Clear terminal
-  cowsay MESSAGE          Make a cow say something
+        return """Доступные команды:
+  help                    Показать это сообщение
+  pwd                     Текущая директория
+  ls [DIR]                Список файлов
+  ls -a [DIR]             Список файлов (включая скрытые)
+  cd [DIR]                Сменить директорию
+  cat FILE                Показать содержимое файла
+  decode TYPE STRING      Декодировать строку
+  ip a                    Информация о сети
+  sudo COMMAND            Выполнить с правами root
+  clear                   Очистить терминал
+  cowsay MESSAGE          Корова говорит
+
+decode поддерживает:
+  base64    decode base64 SGVsbG8=
+  hex       decode hex 54:4f:49:4c:45:54
+  rot13     decode rot13 Uryyb
 """
 
     def _cmd_pwd(self) -> str:
@@ -278,20 +305,19 @@ class ConsoleSystem:
         if not args or args[0] != "a":
             return "Usage: ip a"
 
-        interfaces = self.config.get("network_interfaces", [
-            {"name": "lo", "ip": "127.0.0.1", "mask": "255.0.0.0", "status": "UP"},
-            {"name": "eth0", "ip": "192.168.1.100", "mask": "255.255.255.0", "status": "UP"},
-        ])
+        # use get_interfaces() for runtime states
+        interfaces = self.get_interfaces()
 
         output = []
         for i, iface in enumerate(interfaces, 1):
+            iface_id = iface.get("id", i)
             name = iface.get("name", f"eth{i}")
             ip = iface.get("ip", "0.0.0.0")
             mask = iface.get("mask", "255.255.255.0")
             status = iface.get("status", "UP")
             mac = iface.get("mac", f"00:1A:2B:3C:4D:{i:02X}")
 
-            output.append(f"{i}: {name}: <BROADCAST,MULTICAST,{status}> mtu 1500")
+            output.append(f"{iface_id}: {name}: <BROADCAST,MULTICAST,{status}> mtu 1500")
             output.append(f"    link/ether {mac}")
             output.append(f"    inet {ip}/{self._mask_to_cidr(mask)} scope global {name}")
 
@@ -376,11 +402,12 @@ class ConsoleSystem:
             if decode_type.lower() == "base64":
                 return base64.b64decode(data).decode('utf-8', errors='ignore')
             elif decode_type.lower() == "hex":
-                return bytes.fromhex(data).decode('utf-8', errors='ignore')
+                hex_clean = data.replace(":", "").replace(" ", "")
+                return bytes.fromhex(hex_clean).decode('utf-8', errors='ignore')
             elif decode_type.lower() == "rot13":
                 return codecs.encode(data, 'rot_13')
             else:
-                return f"decode: unknown type '{decode_type}'"
+                return f"decode: неизвестный тип '{decode_type}'"
         except Exception as e:
             return f"decode error: {str(e)}"
 

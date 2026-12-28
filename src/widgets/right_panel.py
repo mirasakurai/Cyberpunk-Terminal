@@ -31,7 +31,7 @@ def _load_config():
 CONFIG = _load_config()
 
 
-# network traffic graph
+#network traffic graph
 class NetworkGraph(QWidget):
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -49,9 +49,7 @@ class NetworkGraph(QWidget):
         p = QPainter(self)
         p.setRenderHint(QPainter.RenderHint.Antialiasing)
         p.fillRect(self.rect(), QColor(BG_PANEL))
-
         w, h = self.width(), self.height()
-
         pen = QPen(QColor(BORDER))
         pen.setWidth(1)
         p.setPen(pen)
@@ -70,7 +68,7 @@ class NetworkGraph(QWidget):
                 p.drawLine(x1, y1, x2, y2)
 
 
-# right side info panel
+#right side info panel
 class RightPanel(QWidget):
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -83,7 +81,7 @@ class RightPanel(QWidget):
 
         # audio analyzer for visualizer
         self.analyzer = AudioAnalyzer()
-        self.player.setAudioBufferOutput(self.analyzer.get_audio_buffer_output())
+        # self.player.setAudioBufferOutput(self.analyzer.get_audio_buffer_output())
 
         # playlist
         self.playlist = []
@@ -128,7 +126,6 @@ class RightPanel(QWidget):
         title.setStyleSheet(f"font-size: 18px; font-weight: bold; color: {TEXT_SECONDARY}; letter-spacing: 2px;")
         title.setAlignment(Qt.AlignmentFlag.AlignCenter)
         sys_layout.addWidget(title)
-
         sep = QFrame()
         sep.setFrameShape(QFrame.Shape.HLine)
         sep.setStyleSheet(f"background-color: {BORDER};")
@@ -138,15 +135,12 @@ class RightPanel(QWidget):
         self.ip_lbl = QLabel("IPv4: 192.168.1.100")
         self.ip_lbl.setStyleSheet(f"font-size: 14px; color: {TEXT_PRIMARY};")
         sys_layout.addWidget(self.ip_lbl)
-
         self.status_lbl = QLabel("STATUS: ONLINE")
         self.status_lbl.setStyleSheet(f"font-size: 14px; color: {ACCENT_CYAN}; font-weight: bold;")
         sys_layout.addWidget(self.status_lbl)
-
         self.ping_lbl = QLabel("PING: -- ms")
         self.ping_lbl.setStyleSheet(f"font-size: 14px; color: {TEXT_PRIMARY};")
         sys_layout.addWidget(self.ping_lbl)
-
         self.ram_lbl = QLabel("RAM: 2.8TB / 8.0TB")
         self.ram_lbl.setStyleSheet(f"font-size: 14px; color: {TEXT_PRIMARY};")
         sys_layout.addWidget(self.ram_lbl)
@@ -158,7 +152,6 @@ class RightPanel(QWidget):
         net_frame.setStyleSheet(f"QFrame {{ background-color: {BG_PANEL}; border: 1px solid {BORDER}; border-radius: 6px; padding: 10px; }}")
         net_layout = QVBoxLayout(net_frame)
         net_layout.setSpacing(10)
-
         net_title = QLabel("NETWORK TRAFFIC")
         net_title.setStyleSheet(f"font-size: 16px; font-weight: bold; color: {TEXT_SECONDARY}; letter-spacing: 2px;")
         net_title.setAlignment(Qt.AlignmentFlag.AlignCenter)
@@ -184,7 +177,6 @@ class RightPanel(QWidget):
         player_layout = QVBoxLayout(player_box)
         player_layout.setContentsMargins(0, 0, 0, 0)
         player_layout.setSpacing(0)
-
         self.visualizer = WaveVisualizer()
         self.visualizer.setMinimumHeight(60)
         self.visualizer.setMaximumHeight(130)
@@ -195,6 +187,8 @@ class RightPanel(QWidget):
         self.analyzer.levels_updated.connect(self.visualizer.set_levels)
 
         player_layout.addSpacing(12)
+
+
 
 
         btns = QHBoxLayout()
@@ -330,7 +324,7 @@ class RightPanel(QWidget):
             if not artist:
                 artist = meta.stringValue(QMediaMetaData.Key.AlbumArtist)
 
-        # format display
+        #format display
         if title and artist:
             txt = f"{artist} — {title}"
         elif title:

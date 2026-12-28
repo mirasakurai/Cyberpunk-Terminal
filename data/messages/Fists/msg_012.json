@@ -1,21 +1,17 @@
 {
   "id": "msg_012",
-  "subject": "фура биотехники",
-  "participants": ["shtanga", "sh0v", "rjjavii", "in3y", "pr4vyi", "lev4y4", "k0styashhhhka", "re_ey", "tiktik"],
+  "subject": "[Игра] Гильдия «Последний Сигнал»",
+  "participants": ["pablo_herr", "xXDarkRonin_Xx", "kitty_byte", "GuildBot"],
   "date": "2045-07-28",
   "thread": [
-    { "sender": "rjjavii", "timestamp": "2045-07-28 12:30", "text": "по фуре. медикаменты 14 коробок и коробки без маркировки фильтры, хуй знает чьи" },
-    { "sender": "tiktik", "timestamp": "2045-07-28 12:32", "text": "накладных не было чумбы, даже чистить не надо" },
-    { "sender": "sh0v", "timestamp": "2045-07-28 12:35", "text": "фильтры ко мне. водилу тоже получил, у него позвоночная грыжа кажись" },
-    { "sender": "k0styashhhhka", "timestamp": "2045-07-28 12:36", "text": "мне долю с фуры" },
-    { "sender": "rjjavii", "timestamp": "2045-07-28 12:37", "text": "ты там был?" },
-    { "sender": "k0styashhhhka", "timestamp": "2045-07-28 12:37", "text": "я фургон отмыл" },
-    { "sender": "rjjavii", "timestamp": "2045-07-28 12:40", "text": "ладно. 100" },
-    { "sender": "tiktik", "timestamp": "2045-07-28 12:41", "text": "петля с 23:30 до 01:00. оригинал себе оставил. там момент с клешнёй, я его пересматриваю" },
-    { "sender": "shtanga", "timestamp": "2045-07-28 21:15", "text": "был в мастерской" },
-    { "sender": "pr4vyi", "timestamp": "2045-07-28 21:16", "text": "и?" },
-    { "sender": "shtanga", "timestamp": "2045-07-28 21:20", "text": "он отдал всё и стул" },
-    { "sender": "pr4vyi", "timestamp": "2045-07-28 21:21", "text": "нахуя нам стул" },
-    { "sender": "shtanga", "timestamp": "2045-07-28 21:25", "text": "я на нем сидел" }
+    { "sender": "GuildBot", "timestamp": "2045-07-28 20:00", "text": "Рейд «Башня Сингулярности» начнётся через 30 минут. Подтвердите участие." },
+    { "sender": "pablo_herr", "timestamp": "2045-07-28 20:00", "text": "подтверждаю." },
+    { "sender": "xXDarkRonin_Xx", "timestamp": "2045-07-28 20:12", "text": "пабло, мы взяли другого хила" },
+    { "sender": "pablo_herr", "timestamp": "2045-07-28 20:12", "text": "почему" },
+    { "sender": "xXDarkRonin_Xx", "timestamp": "2045-07-28 20:14", "text": "в прошлый раз ты 20 минут объяснял нам механику босса, пока мы стояли у входа" },
+    { "sender": "pablo_herr", "timestamp": "2045-07-28 20:15", "text": "и мы прошли с первого раза" },
+    { "sender": "kitty_byte", "timestamp": "2045-07-28 20:16", "text": "мы прошли, потому что босс заебался тебя ждать" },
+    { "sender": "pablo_herr", "timestamp": "2045-07-28 20:20", "text": "ок. удачи. на третьей фазе он бьёт с левой" },
+    { "sender": "GuildBot", "timestamp": "2045-07-28 23:41", "text": "Рейд «Башня Сингулярности» провален. Причина: удар с левой (фаза 3)." }
   ]
 }

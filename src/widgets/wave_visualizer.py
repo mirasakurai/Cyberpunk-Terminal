@@ -1,5 +1,3 @@
-# wave visualizer - animated sine waves
-
 import math
 import time
 from PyQt6.QtWidgets import QWidget
@@ -36,7 +34,7 @@ class WaveVisualizer(QWidget):
         bass_n = max(1, len(levels) // 8)
         bass = sum(levels[:bass_n]) / bass_n
 
-        # smoothing
+        #smoothing
         d = energy - self.energy
         self.energy += d * (0.08 if d > 0 else 0.03)
 
@@ -74,20 +72,16 @@ class WaveVisualizer(QWidget):
     def paintEvent(self, event):
         p = QPainter(self)
         p.setRenderHint(QPainter.RenderHint.Antialiasing)
-
         w, h = self.width(), self.height()
         cy = h / 2
         mh = h * self.MAX_H
-
         grad = self._gradient(w)
-
         for layer in range(self.LAYERS):
             self._draw_layer(p, layer, w, h, cy, mh, grad)
 
     def _wave_y(self, x, offset):
         env = math.sin(math.pi * x) ** 2
         amp = (0.15 * self.energy + 0.85 * (self.energy ** 0.7)) * (1.0 + 0.3 * self.bass)
-
         w1 = 0.60 * math.sin(2 * math.pi * 1.0 * x + 0.9 * (self.flow + offset))
         w2 = 0.30 * math.sin(2 * math.pi * 1.7 * x - 0.6 * (self.flow + offset) + 1.3)
         w3 = 0.10 * math.sin(2 * math.pi * 2.6 * x + 1.4 * (self.flow + offset) + 2.1)
@@ -97,17 +91,15 @@ class WaveVisualizer(QWidget):
     def _draw_layer(self, p, layer, w, h, cy, mh, grad):
         offset = layer * 0.25
         amp = 1.0 - layer * 0.15
-
         pts = []
         for i in range(self.NUM_POINTS):
             x = i / (self.NUM_POINTS - 1)
             y = cy + self._wave_y(x, offset) * mh * amp
             pts.append((x * w, y))
 
-        # glow
+        #glow
         glow_int = min(1, max(0, self.energy + 0.4 * self.bass))
         layer_op = 1.0 if layer == 0 else 0.4 + 0.2 * layer / self.LAYERS
-
         glow_color = QColor(self.color) if layer == 0 else self.color.darker(110 + layer * 10)
 
         for gw, go in [(16, 0.04), (9, 0.08), (4, 0.15)]:
@@ -121,7 +113,7 @@ class WaveVisualizer(QWidget):
             for i in range(len(pts) - 1):
                 p.drawLine(int(pts[i][0]), int(pts[i][1]), int(pts[i+1][0]), int(pts[i+1][1]))
 
-        # main line
+        #main line
         p.setOpacity(layer_op)
         pen = QPen(QBrush(grad), 1.5 if layer == 0 else 1.0)
         pen.setCapStyle(Qt.PenCapStyle.RoundCap)

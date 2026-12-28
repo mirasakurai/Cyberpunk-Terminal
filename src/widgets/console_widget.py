@@ -1,7 +1,7 @@
 import random
 from pathlib import Path
-from PyQt6.QtWidgets import QWidget, QVBoxLayout, QPushButton
-from PyQt6.QtCore import Qt, QTimer, QSize
+from PyQt6.QtWidgets import QWidget, QVBoxLayout, QPushButton, QApplication
+from PyQt6.QtCore import Qt, QTimer, QSize, pyqtSlot
 from PyQt6.QtGui import QFont, QColor, QPainter, QPen, QKeyEvent
 
 from core.console_system import ConsoleSystem
@@ -12,17 +12,20 @@ ROOT = Path(__file__).parent.parent.parent
 MATRIX_GREEN = "#00ff6a"
 MATRIX_DARK_GREEN = "#00aa44"
 
+TERMINAL_MARGIN = 40
+TERMINAL_LINE_HEIGHT = 22
+TERMINAL_CHAR_WIDTH = 10
+
 
 class ConsoleWidget(QWidget):
     def __init__(self, parent=None):
         super().__init__(parent)
         self.console_system = ConsoleSystem()
-        self.state = "locked"  # locked, typing, wait_confirm, terminal, denied
+        self.state = "locked"
         self.input_password = ""
         self.password_success = False
-
-        # Текущий ввод в терминале
         self.current_input = ""
+        self.cursor_pos = 0
         self.history_index = -1
 
         self._init_ui()
@@ -32,8 +35,6 @@ class ConsoleWidget(QWidget):
         self.blink_timer.timeout.connect(self._blink_cursor)
         self.blink_timer.start(500)
         self.blink_state = True
-
-        # Для захвата клавиатуры
         self.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
 
     def _init_ui(self):
@@ -45,43 +46,6 @@ class ConsoleWidget(QWidget):
 
         self.setLayout(main_layout)
         self._show_locked_screen()
-        self._create_test_buttons()
-
-    def _create_test_buttons(self):
-        """Временные тестовые кнопки для симуляции Telegram-команд"""
-        self.test_success_btn = QPushButton("TEST /success", self)
-        self.test_success_btn.setFont(QFont("Courier New", 10))
-        self.test_success_btn.setStyleSheet(f"""
-            QPushButton {{
-                background-color: #004400;
-                color: {MATRIX_GREEN};
-                border: 1px solid {MATRIX_GREEN};
-                padding: 5px 10px;
-            }}
-            QPushButton:hover {{
-                background-color: #006600;
-            }}
-        """)
-        self.test_success_btn.clicked.connect(lambda: self.process_telegram_command("/success"))
-        self.test_success_btn.move(10, 10)
-        self.test_success_btn.show()
-
-        self.test_false_btn = QPushButton("TEST /false", self)
-        self.test_false_btn.setFont(QFont("Courier New", 10))
-        self.test_false_btn.setStyleSheet(f"""
-            QPushButton {{
-                background-color: #440000;
-                color: #ff4444;
-                border: 1px solid #ff4444;
-                padding: 5px 10px;
-            }}
-            QPushButton:hover {{
-                background-color: #660000;
-            }}
-        """)
-        self.test_false_btn.clicked.connect(lambda: self.process_telegram_command("/false"))
-        self.test_false_btn.move(130, 10)
-        self.test_false_btn.show()
 
     def _setup_styles(self):
         self.setStyleSheet("""
@@ -100,13 +64,12 @@ class ConsoleWidget(QWidget):
         self.screen.input_text = ""
         self.screen.update()
 
+    @pyqtSlot(str)
     def process_telegram_command(self, command: str):
         if self.state == "denied":
             return
-
         if self.state != "locked":
             return
-
         if command == "/success":
             self._animate_success()
         elif command == "/false":
@@ -139,7 +102,7 @@ class ConsoleWidget(QWidget):
                 self.screen.update()
                 QTimer.singleShot(150, lambda: type_char(index + 1))
             else:
-                # Анимация закончена — ждём нажатия кнопки
+                # Анимация закончена
                 self.state = "wait_confirm"
                 self.screen.update()
 
@@ -155,8 +118,11 @@ class ConsoleWidget(QWidget):
     def _on_password_success(self):
         self.state = "terminal"
         self.screen.terminal_history = []
+        startup_msg = self.console_system.config.get("startup_message", "")
+        if startup_msg:
+            self.screen.terminal_history.append(("", "", startup_msg))
         self.current_input = ""
-        self.setFocus()  # Захватываем фокус для ввода
+        self.setFocus()
         self.screen.update()
 
     def _on_password_failure(self):
@@ -168,11 +134,57 @@ class ConsoleWidget(QWidget):
             return
 
         key = event.key()
+        modifiers = event.modifiers()
+
+        if modifiers == Qt.KeyboardModifier.ControlModifier:
+            if key == Qt.Key.Key_V:
+                clipboard = QApplication.clipboard()
+                text = clipboard.text()
+                if text:
+                    before = self.current_input[:self.cursor_pos]
+                    after = self.current_input[self.cursor_pos:]
+                    paste_text = text.replace('\n', ' ')
+                    self.current_input = before + paste_text + after
+                    self.cursor_pos += len(paste_text)
+                    self.screen.update()
+                return
+            elif key == Qt.Key.Key_C:
+                clipboard = QApplication.clipboard()
+                selected = self.screen.get_selected_text()
+                if selected:
+                    clipboard.setText(selected)
+                else:
+                    clipboard.setText(self.current_input)
+                return
 
         if key == Qt.Key.Key_Return or key == Qt.Key.Key_Enter:
             self._execute_command()
         elif key == Qt.Key.Key_Backspace:
-            self.current_input = self.current_input[:-1]
+            if self.cursor_pos > 0:
+                before = self.current_input[:self.cursor_pos - 1]
+                after = self.current_input[self.cursor_pos:]
+                self.current_input = before + after
+                self.cursor_pos -= 1
+            self.screen.update()
+        elif key == Qt.Key.Key_Delete:
+            if self.cursor_pos < len(self.current_input):
+                before = self.current_input[:self.cursor_pos]
+                after = self.current_input[self.cursor_pos + 1:]
+                self.current_input = before + after
+            self.screen.update()
+        elif key == Qt.Key.Key_Left:
+            if self.cursor_pos > 0:
+                self.cursor_pos -= 1
+                self.screen.update()
+        elif key == Qt.Key.Key_Right:
+            if self.cursor_pos < len(self.current_input):
+                self.cursor_pos += 1
+                self.screen.update()
+        elif key == Qt.Key.Key_Home:
+            self.cursor_pos = 0
+            self.screen.update()
+        elif key == Qt.Key.Key_End:
+            self.cursor_pos = len(self.current_input)
             self.screen.update()
         elif key == Qt.Key.Key_Up:
             self._history_up()
@@ -181,18 +193,21 @@ class ConsoleWidget(QWidget):
         else:
             text = event.text()
             if text and text.isprintable():
-                self.current_input += text
+                before = self.current_input[:self.cursor_pos]
+                after = self.current_input[self.cursor_pos:]
+                self.current_input = before + text + after
+                self.cursor_pos += len(text)
                 self.screen.update()
 
     def _execute_command(self):
         cmd = self.current_input
         self.current_input = ""
+        self.cursor_pos = 0
         self.history_index = -1
         prompt = self.console_system.get_prompt()
 
         if cmd.strip():
             output = self.console_system.execute_command(cmd)
-
             if output == "__CLEAR__":
                 self.screen.terminal_history = []
                 self.screen.scroll_offset = 0
@@ -211,16 +226,19 @@ class ConsoleWidget(QWidget):
         if self.history_index < len(history) - 1:
             self.history_index += 1
             self.current_input = history[-(self.history_index + 1)]
+            self.cursor_pos = len(self.current_input)
             self.screen.update()
 
     def _history_down(self):
         if self.history_index > 0:
             self.history_index -= 1
             self.current_input = self.console_system.command_history[-(self.history_index + 1)]
+            self.cursor_pos = len(self.current_input)
             self.screen.update()
         elif self.history_index == 0:
             self.history_index = -1
             self.current_input = ""
+            self.cursor_pos = 0
             self.screen.update()
 
     def mousePressEvent(self, event):
@@ -236,6 +254,12 @@ class ScreenWidget(QWidget):
         self.input_text = ""
         self.terminal_history = []  # [(prompt, cmd, output), ...]
         self.scroll_offset = 0
+
+        self.selection_start = None
+        self.selection_end = None
+        self.is_selecting = False
+        self.all_lines_cache = []
+        self.setMouseTracking(True)
 
         self.submit_btn = QPushButton(">", self)
         self.submit_btn.setFont(QFont("Courier New", 20, QFont.Weight.Bold))
@@ -341,7 +365,6 @@ class ScreenWidget(QWidget):
     def wheelEvent(self, event):
         if self.parent_console.state != "terminal":
             return
-
         delta = event.angleDelta().y()
         if delta > 0:
             self.scroll_offset += 3
@@ -369,9 +392,7 @@ class ScreenWidget(QWidget):
     def paintEvent(self, event):
         painter = QPainter(self)
         painter.setRenderHint(QPainter.RenderHint.Antialiasing)
-
         state = self.parent_console.state
-
         if state == "denied":
             painter.fillRect(self.rect(), QColor(40, 5, 5))
         else:
@@ -422,7 +443,6 @@ class ScreenWidget(QWidget):
         pen = QPen(QColor(MATRIX_GREEN), 2)
         painter.setPen(pen)
         painter.drawRect(box_x, box_y, box_width, box_height)
-
         header_height = 50
         painter.fillRect(box_x, box_y, box_width, header_height, QColor(180, 20, 30))
         painter.setPen(QColor(255, 255, 255))
@@ -431,19 +451,16 @@ class ScreenWidget(QWidget):
         painter.setFont(font)
         painter.drawText(box_x, box_y, box_width, header_height,
                         Qt.AlignmentFlag.AlignCenter, "PASSWORD REQUIRED")
-
         painter.setPen(QColor(MATRIX_GREEN))
         font = QFont("Courier New", 12)
         painter.setFont(font)
         painter.drawText(box_x + 20, box_y + 70, box_width - 40, 40,
                         Qt.TextFlag.TextWordWrap, "Enter password to access system")
-
         input_y = box_y + 140
         input_width = box_width - 40 - 60
         painter.fillRect(box_x + 20, input_y, input_width, 40, QColor(0, 0, 0))
         painter.setPen(QPen(QColor(MATRIX_GREEN), 1))
         painter.drawRect(box_x + 20, input_y, input_width, 40)
-
         painter.setPen(QColor(MATRIX_GREEN))
         arrow = ">> " if self.parent_console.blink_state else "   "
         painter.drawText(box_x + 30, input_y, input_width - 20, 40,
@@ -499,51 +516,158 @@ class ScreenWidget(QWidget):
                            Qt.AlignmentFlag.AlignCenter, "[SYSTEM LOCKED]")
 
     def _draw_terminal(self, painter):
-        margin = 40
-        line_height = 22
-        bottom_margin = 50
-
         font = QFont("Courier New", 13)
         painter.setFont(font)
-        all_lines = []
-        for prompt, cmd, output in self.terminal_history:
-            all_lines.append(('cmd', f"{prompt}{cmd}"))
-            if output:
-                for line in output.split('\n'):
-                    all_lines.append(('output', line))
 
-        current_prompt = self.parent_console.console_system.get_prompt()
-        cursor = "█" if self.parent_console.blink_state else " "
-        current_line = f"{current_prompt}{self.parent_console.current_input}{cursor}"
-        all_lines.append(('input', current_line))
-        available_height = self.height() - margin - bottom_margin
-        max_visible_lines = available_height // line_height
+        all_lines = self._build_terminal_lines()
+        self.all_lines_cache = all_lines
 
-        #scroll_offset
-        max_scroll = max(0, len(all_lines) - max_visible_lines)
-        if self.scroll_offset > max_scroll:
-            self.scroll_offset = max_scroll
-        if len(all_lines) <= max_visible_lines:
-            visible_lines = all_lines
-        else:
-            end_idx = len(all_lines) - self.scroll_offset
-            start_idx = max(0, end_idx - max_visible_lines)
-            visible_lines = all_lines[start_idx:end_idx]
+        visible_lines, self.visible_start_idx = self._get_visible_lines(all_lines)
 
+        y = TERMINAL_MARGIN + 20
+        for idx, (line_type, text) in enumerate(visible_lines):
+            global_idx = self.visible_start_idx + idx
+            self._draw_selection_highlight(painter, global_idx, text, y)
 
-        y = margin + 20
-        for line_type, text in visible_lines:
-            if line_type == 'cmd' or line_type == 'input':
+            if line_type in ('cmd', 'input'):
                 painter.setPen(QColor(MATRIX_GREEN))
             else:
                 painter.setPen(QColor(MATRIX_DARK_GREEN))
-            painter.drawText(margin, y, text)
-            y += line_height
+            painter.drawText(TERMINAL_MARGIN, y, text)
+            y += TERMINAL_LINE_HEIGHT
 
-        # Индикатор прокрутки
         if self.scroll_offset > 0:
             painter.setPen(QColor(MATRIX_DARK_GREEN))
-            painter.drawText(self.width() - 150, margin + 10, f"[scroll: -{self.scroll_offset}]")
+            painter.drawText(self.width() - 150, TERMINAL_MARGIN + 10, f"[scroll: -{self.scroll_offset}]")
+
+    def _build_terminal_lines(self):
+        lines = []
+        for prompt, cmd, output in self.terminal_history:
+            lines.append(('cmd', f"{prompt}{cmd}"))
+            if output:
+                for line in output.split('\n'):
+                    lines.append(('output', line))
+
+        current_prompt = self.parent_console.console_system.get_prompt()
+        cursor_char = "█" if self.parent_console.blink_state else " "
+        input_text = self.parent_console.current_input
+        cursor_pos = self.parent_console.cursor_pos
+        current_line = f"{current_prompt}{input_text[:cursor_pos]}{cursor_char}{input_text[cursor_pos:]}"
+        lines.append(('input', current_line))
+        return lines
+
+    def _get_visible_lines(self, all_lines):
+        available_height = self.height() - TERMINAL_MARGIN - 50
+        max_visible = available_height // TERMINAL_LINE_HEIGHT
+        max_scroll = max(0, len(all_lines) - max_visible)
+        if self.scroll_offset > max_scroll:
+            self.scroll_offset = max_scroll
+        if len(all_lines) <= max_visible:
+            return all_lines, 0
+
+        end_idx = len(all_lines) - self.scroll_offset
+        start_idx = max(0, end_idx - max_visible)
+        return all_lines[start_idx:end_idx], start_idx
+
+    def _draw_selection_highlight(self, painter, global_idx, text, y):
+        if not self._is_line_selected(global_idx):
+            return
+        sel_start, sel_end = self._get_selection_range()
+        if sel_start is None:
+            return
+
+        start_line, start_char = sel_start
+        end_line, end_char = sel_end
+
+        if not (start_line <= global_idx <= end_line):
+            return
+
+        if global_idx == start_line == end_line:
+            sel_x = TERMINAL_MARGIN + start_char * TERMINAL_CHAR_WIDTH
+            sel_w = (end_char - start_char) * TERMINAL_CHAR_WIDTH
+        elif global_idx == start_line:
+            sel_x = TERMINAL_MARGIN + start_char * TERMINAL_CHAR_WIDTH
+            sel_w = (len(text) - start_char) * TERMINAL_CHAR_WIDTH
+        elif global_idx == end_line:
+            sel_x = TERMINAL_MARGIN
+            sel_w = end_char * TERMINAL_CHAR_WIDTH
+        else:
+            sel_x = TERMINAL_MARGIN
+            sel_w = len(text) * TERMINAL_CHAR_WIDTH
+
+        painter.fillRect(int(sel_x), y - 16, int(sel_w), TERMINAL_LINE_HEIGHT, QColor(0, 100, 50, 150))
+
+    def _is_line_selected(self, line_idx):
+        if self.selection_start is None or self.selection_end is None:
+            return False
+        sel_start, sel_end = self._get_selection_range()
+        if sel_start is None:
+            return False
+        return sel_start[0] <= line_idx <= sel_end[0]
+
+    def _get_selection_range(self):
+        if self.selection_start is None or self.selection_end is None:
+            return None, None
+        start = self.selection_start
+        end = self.selection_end
+        if start[0] > end[0] or (start[0] == end[0] and start[1] > end[1]):
+            start, end = end, start
+        return start, end
+
+    def _pos_to_line_char(self, pos):
+        line_idx = (pos.y() - TERMINAL_MARGIN - 4) // TERMINAL_LINE_HEIGHT
+        line_idx = max(0, line_idx)
+
+        if hasattr(self, 'visible_start_idx'):
+            line_idx += self.visible_start_idx
+
+        char_idx = max(0, (pos.x() - TERMINAL_MARGIN) // TERMINAL_CHAR_WIDTH)
+
+        if hasattr(self, 'all_lines_cache') and line_idx < len(self.all_lines_cache):
+            char_idx = min(char_idx, len(self.all_lines_cache[line_idx][1]))
+
+        return (line_idx, char_idx)
+
+    def mousePressEvent(self, event):
+        if self.parent_console.state == "terminal" and event.button() == Qt.MouseButton.LeftButton:
+            self.is_selecting = True
+            self.selection_start = self._pos_to_line_char(event.pos())
+            self.selection_end = self.selection_start
+            self.update()
+        super().mousePressEvent(event)
+
+    def mouseMoveEvent(self, event):
+        if self.is_selecting:
+            self.selection_end = self._pos_to_line_char(event.pos())
+            self.update()
+        super().mouseMoveEvent(event)
+
+    def mouseReleaseEvent(self, event):
+        if event.button() == Qt.MouseButton.LeftButton:
+            self.is_selecting = False
+        super().mouseReleaseEvent(event)
+
+    def get_selected_text(self):
+        sel_start, sel_end = self._get_selection_range()
+        if sel_start is None or not hasattr(self, 'all_lines_cache'):
+            return ""
+
+        start_line, start_char = sel_start
+        end_line, end_char = sel_end
+
+        lines = []
+        for i in range(start_line, min(end_line + 1, len(self.all_lines_cache))):
+            _, text = self.all_lines_cache[i]
+            if i == start_line and i == end_line:
+                lines.append(text[start_char:end_char])
+            elif i == start_line:
+                lines.append(text[start_char:])
+            elif i == end_line:
+                lines.append(text[:end_char])
+            else:
+                lines.append(text)
+
+        return '\n'.join(lines)
 
     def sizeHint(self) -> QSize:
         return QSize(1000, 600)

@@ -9,26 +9,23 @@ class ItemDelegate(QStyledItemDelegate):
         # draw list item
         painter.save()
         painter.setRenderHint(QPainter.RenderHint.Antialiasing)
-
         rect = option.rect
         selected = bool(option.state & QStyle.StateFlag.State_Selected)
 
-        # background
+        #background
         if selected:
             painter.fillRect(rect, QColor(BG_PANEL).lighter(120))
         else:
             painter.fillRect(rect, QColor(BG_PANEL))
-
-        # line at bottom
         painter.setPen(QPen(QColor(BORDER), 1))
         painter.drawLine(rect.bottomLeft(), rect.bottomRight())
 
-        # cyan border when selected
+        #cyan border when selected
         if selected:
             painter.setPen(QPen(QColor(ACCENT_CYAN), 1.5))
             painter.drawRect(rect.adjusted(1, 1, -2, -2))
 
-        # text
+        #text
         text = index.data(Qt.ItemDataRole.DisplayRole)
         text_rect = rect.adjusted(15, 5, -10, -5)
         painter.setPen(QColor(TEXT_SECONDARY))
@@ -36,7 +33,6 @@ class ItemDelegate(QStyledItemDelegate):
         font.setPixelSize(28)
         painter.setFont(font)
         painter.drawText(text_rect, Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter, text)
-
         painter.restore()
 
     def sizeHint(self, option, index):

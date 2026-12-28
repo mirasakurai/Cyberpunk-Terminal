@@ -1,16 +1,13 @@
 {
   "id": "msg_006",
-  "subject": "иней",
-  "participants": ["in3y", "re_ey"],
-  "date": "2045-07-28",
+  "subject": "QuickBite — ваш заказ",
+  "participants": ["QuickBite_Delivery", "pablo_herr"],
+  "date": "2045-07-27",
   "thread": [
-    { "sender": "re_ey", "timestamp": "2045-07-28 01:15", "text": "ты где" },
-    { "sender": "in3y", "timestamp": "2045-07-28 01:40", "text": "под эстакадой. там синие патруль устроили" },
-    { "sender": "re_ey", "timestamp": "2045-07-28 01:40", "text": "и че ты" },
-    { "sender": "in3y", "timestamp": "2045-07-28 01:42", "text": "ну патруля больше нет" },
-    { "sender": "re_ey", "timestamp": "2045-07-28 01:43", "text": "обнулила?" },
-    { "sender": "in3y", "timestamp": "2045-07-28 01:45", "text": "завтра обнуляться, у них в венах ща смесь похуже черной вуали и крысиного яда" },
-    { "sender": "re_ey", "timestamp": "2045-07-28 01:46", "text": "в следующий раз возьми меня. шов сказал никто не ходит один" },
-    { "sender": "in3y", "timestamp": "2045-07-28 01:52", "text": "с тобой шумно" }
+    { "sender": "QuickBite_Delivery", "timestamp": "2045-07-27 02:10", "text": "Курьер прибыл! Пожалуйста, откройте дверь." },
+    { "sender": "pablo_herr", "timestamp": "2045-07-27 02:10", "text": "оставьте у двери пожалуйста." },
+    { "sender": "QuickBite_Delivery", "timestamp": "2045-07-27 02:12", "text": "Курьер оставил заказ у двери. Оцените курьера!" },
+    { "sender": "pablo_herr", "timestamp": "2045-07-27 02:20", "text": "5" },
+    { "sender": "QuickBite_Delivery", "timestamp": "2045-07-27 02:20", "text": "Спасибо! Вы наш постоянный клиент: 47 заказов за месяц 🎉 Ваш статус: «Домосед Платина»" }
   ]
 }

@@ -5,7 +5,7 @@ BG_DARK = "#05080d"
 BG_PANEL = "#000000"
 BG_TAB = "#262828"
 
-# cyan accent (main color)
+# cyan accent
 ACCENT_CYAN = "#aacfd1"
 ACCENT_CYAN_DIM = "rgba(170, 207, 209, 0.6)"
 ACCENT_CYAN_ALPHA = "rgba(170, 207, 209, 0.3)"

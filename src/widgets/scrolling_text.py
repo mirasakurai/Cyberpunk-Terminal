@@ -12,7 +12,6 @@ class ScrollingTextWidget(QWidget):
         super().__init__(parent)
         self.setMinimumHeight(18)
         self.setMaximumHeight(18)
-
         self.text = ""
         self.offset = 0.0
         self.start_time = 0
@@ -42,7 +41,6 @@ class ScrollingTextWidget(QWidget):
         if not self.scrolling and self.txt_w > self.vis_w:
             if time.time() - self.start_time > self.PAUSE:
                 self.scrolling = True
-
         if self.scrolling and self.txt_w > self.vis_w:
             self.offset = (time.time() - self.start_time - self.PAUSE) * self.SPEED
 
@@ -54,13 +52,10 @@ class ScrollingTextWidget(QWidget):
 
         p = QPainter(self)
         p.setRenderHint(QPainter.RenderHint.Antialiasing)
-
         w, h = self.width(), self.height()
-
         font = p.font()
         font.setPointSize(14)
         p.setFont(font)
-
         fm = p.fontMetrics()
         self.txt_w = fm.horizontalAdvance(self.text)
         self.vis_w = w - 32
@@ -68,7 +63,6 @@ class ScrollingTextWidget(QWidget):
         p.setPen(QColor(TEXT_PRIMARY))
 
         if self.txt_w <= self.vis_w:
-            # fits - center it
             p.drawText(0, 0, w, h, Qt.AlignmentFlag.AlignCenter, self.text)
         else:
             # scroll
