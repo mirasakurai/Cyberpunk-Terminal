@@ -250,7 +250,7 @@ class ConsoleSystem:
     def _handle_sudo_password(self, password: str) -> str:
         self.password_mode = None
 
-        if password == self.config.get("sudo_password"):
+        if password.upper() == self.config.get("sudo_password", "").upper():
             self.has_sudo = True
             if self.pending_command:
                 cmd = self.pending_command
@@ -272,7 +272,7 @@ class ConsoleSystem:
         path = self.filesystem.resolve_path(filename)
         expected_password = self.protected_files.get(path)
 
-        if expected_password and password == expected_password:
+        if expected_password and password.upper() == expected_password.upper():
             content = self.filesystem.read_file(path)
             return content if content else "error reading file"
         else:

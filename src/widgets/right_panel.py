@@ -14,7 +14,7 @@ from .scrolling_text import ScrollingTextWidget
 from core.theme import BG_PANEL, TEXT_PRIMARY, TEXT_SECONDARY, BORDER, ACCENT_CYAN
 
 ROOT = Path(__file__).parent.parent.parent
-MUSIC_DIR = ROOT / "data" / "music" / "Fists"
+MUSIC_DIR = ROOT / "data" / "music" / "Pablo"
 ASSETS_DIR = ROOT / "assets"
 
 

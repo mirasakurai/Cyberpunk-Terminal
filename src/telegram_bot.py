@@ -1,6 +1,7 @@
 # telegram bot for console control
 # /success, /fail - password stuff
 # /interface - manage network interfaces (temporary, in memory only)
+# /glitch - screen interference effect
 
 import threading
 from telegram import Update, ReplyKeyboardMarkup, ReplyKeyboardRemove
@@ -14,11 +15,15 @@ class TelegramBot:
     def __init__(self, token: str, console_widget=None):
         self.token = token
         self.console_widget = console_widget
+        self.main_window = None  # for glitch effect
         self.application = None
         self._thread = None
 
     def set_console(self, console_widget):
         self.console_widget = console_widget
+
+    def set_main_window(self, window):
+        self.main_window = window
 
     def _get_console_system(self):
         #get ConsoleSystem from widget
@@ -53,6 +58,19 @@ class TelegramBot:
             await update.message.reply_text("Sucessfully blocked")
         else:
             await update.message.reply_text("not conected")
+
+    async def _glitch_handler(self, update: Update, context: ContextTypes.DEFAULT_TYPE):
+        # /glitch - screen interference
+        if self.main_window:
+            from PyQt6.QtCore import QMetaObject, Qt
+            QMetaObject.invokeMethod(
+                self.main_window,
+                "trigger_glitch",
+                Qt.ConnectionType.QueuedConnection
+            )
+            await update.message.reply_text("glitch triggered")
+        else:
+            await update.message.reply_text("not connected")
 
     async def _interface_start(self, update: Update, context: ContextTypes.DEFAULT_TYPE):
         console = self._get_console_system()
@@ -170,6 +188,7 @@ class TelegramBot:
             # basic commands
             self.application.add_handler(CommandHandler("success", self._success_handler))
             self.application.add_handler(CommandHandler("fail", self._fail_handler))
+            self.application.add_handler(CommandHandler("glitch", self._glitch_handler))
 
             # interface conversation
             interface_conv = ConversationHandler(

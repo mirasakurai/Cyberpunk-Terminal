@@ -10,7 +10,7 @@ from PyQt6.QtWidgets import (
     QGraphicsOpacityEffect, QPushButton, QGridLayout, QSizePolicy
 )
 from PyQt6.QtWebEngineWidgets import QWebEngineView
-from PyQt6.QtCore import Qt, QTimer, QPropertyAnimation, QEasingCurve, QUrl
+from PyQt6.QtCore import Qt, QTimer, QPropertyAnimation, QEasingCurve, QUrl, pyqtSlot
 from PyQt6.QtGui import QFont, QTextBlockFormat, QTextCursor, QPixmap, QFontDatabase
 from PyQt6.QtMultimedia import QAudioOutput, QMediaPlayer
 from PyQt6.QtMultimediaWidgets import QVideoWidget
@@ -18,6 +18,9 @@ from PyQt6.QtMultimediaWidgets import QVideoWidget
 from app import Engine
 from widgets import SkewedTabBar, StyledListWidget, RightPanel
 from widgets.console_widget import ConsoleWidget
+from widgets.glitch_overlay import GlitchOverlay
+from widgets.scrolling_ads import ScrollingAds
+from widgets.ad_manager import AdManager
 from core.theme import BG_DARK, BG_PANEL, ACCENT_CYAN, TEXT_PRIMARY, TEXT_SECONDARY, BORDER
 
 ROOT = Path(__file__).parent.parent
@@ -137,6 +140,13 @@ class CyberpunkTerminal(QMainWindow):
         # website overlay
         self._setup_web_overlay()
 
+        # glitch overlay
+        self.glitch_overlay = GlitchOverlay(self)
+        self.glitch_overlay.hide()
+
+        # ad manager (всплывающая реклама)
+        self.ad_manager = AdManager(self)
+
     def _make_header(self):
         h = QFrame()
         h.setMinimumHeight(45)
@@ -145,11 +155,12 @@ class CyberpunkTerminal(QMainWindow):
         h.setStyleSheet(f"QFrame {{ background-color: {BG_PANEL}; border-bottom: 2px solid {ACCENT_CYAN}; }}")
 
         lay = QHBoxLayout(h)
-        lay.setContentsMargins(20, 10, 20, 10)
+        lay.setContentsMargins(0, 0, 0, 0)
+        lay.setSpacing(0)
 
-        title = QLabel("MAIN SHELL")
-        title.setStyleSheet(f"font-size: 28px; font-weight: bold; color: {ACCENT_CYAN}; letter-spacing: 4px;")
-        lay.addWidget(title)
+        # Бегущая строка с рекламой
+        self.ads_scroller = ScrollingAds()
+        lay.addWidget(self.ads_scroller, 1)
 
         return h
 
@@ -172,6 +183,7 @@ class CyberpunkTerminal(QMainWindow):
         lay = QHBoxLayout(tab)
         lay.setContentsMargins(0, 0, 0, 0)
         lay.setSpacing(0)
+
         split = QSplitter(Qt.Orientation.Horizontal)
 
         # left - list
@@ -199,7 +211,7 @@ class CyberpunkTerminal(QMainWindow):
         self.msg_opacity = QGraphicsOpacityEffect()
         tab.setGraphicsEffect(self.msg_opacity)
         self.msg_opacity.setOpacity(1.0)
-        self.tabs.addTab(tab, "◆  MESSAGES")
+        self.tabs.addTab(tab, "MESSAGES")
 
     def _make_files_tab(self):
         tab = QWidget()
@@ -327,7 +339,7 @@ class CyberpunkTerminal(QMainWindow):
         self.file_opacity.setOpacity(1.0)
 
     
-        self.tabs.addTab(tab, "▢  FILES")
+        self.tabs.addTab(tab, "FILES")
 
     def _make_network_tab(self):
         tab = QWidget()
@@ -384,7 +396,7 @@ class CyberpunkTerminal(QMainWindow):
         tab.setGraphicsEffect(self.net_opacity)
         self.net_opacity.setOpacity(1.0)
 
-        self.tabs.addTab(tab, "◈  NETWORK")
+        self.tabs.addTab(tab, "NETWORK")
 
     def _make_hacker_console_tab(self):
         tab = QWidget()
@@ -397,7 +409,7 @@ class CyberpunkTerminal(QMainWindow):
         tab.setGraphicsEffect(self.console_opacity)
         self.console_opacity.setOpacity(1.0)
 
-        self.tabs.addTab(tab, "▶  TERMINAL")
+        self.tabs.addTab(tab, "TERMINAL")
 
     def _make_console_tab(self):
         tab = QWidget()
@@ -700,6 +712,12 @@ class CyberpunkTerminal(QMainWindow):
         self.web_fade_in.setEasingCurve(QEasingCurve.Type.OutCubic)
         self.web_fade_in.start()
 
+    @pyqtSlot()
+    def trigger_glitch(self):
+        """Called from telegram bot to show glitch effect"""
+        self.glitch_overlay.setGeometry(self.rect())
+        self.glitch_overlay.start_glitch()
+
     def _close_site(self):
         self.web_fade_out = QPropertyAnimation(self.web_opacity, b"opacity")
         self.web_fade_out.setDuration(300)
@@ -765,6 +783,7 @@ def main():
                     bot = TelegramBot(token)
                     if hasattr(win, 'hacker_console'):
                         bot.set_console(win.hacker_console)
+                    bot.set_main_window(win)
                     bot.start()
                     print("[TelegramBot] Bot started successfully")
         except ImportError as e:

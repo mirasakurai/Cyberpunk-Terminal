@@ -1,5 +1,7 @@
 {
   "enable_console": true,
   "current_date": "08.08.2045",
-  "current_date_ru": "чт 08.08.2045"
+  "current_date_ru": "чт 08.08.2045",
+  "ads_enabled": true,
+  "ads_interval": "2s"
 }

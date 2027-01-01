@@ -1,7 +1,7 @@
 import random
 from pathlib import Path
 from PyQt6.QtWidgets import QWidget, QVBoxLayout, QPushButton, QApplication
-from PyQt6.QtCore import Qt, QTimer, QSize, pyqtSlot
+from PyQt6.QtCore import Qt, QTimer, QSize, pyqtSlot, QEvent
 from PyQt6.QtGui import QFont, QColor, QPainter, QPen, QKeyEvent
 
 from core.console_system import ConsoleSystem
@@ -36,6 +36,12 @@ class ConsoleWidget(QWidget):
         self.blink_timer.start(500)
         self.blink_state = True
         self.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
+
+        # tab completion state
+        self._tab_completions = []
+        self._tab_index = 0
+        self._tab_prefix_start = 0
+        self._tab_original_prefix = ""
 
     def _init_ui(self):
         main_layout = QVBoxLayout(self)
@@ -129,6 +135,14 @@ class ConsoleWidget(QWidget):
         self.state = "denied"
         self.screen.update()
 
+    def event(self, event):
+        # intercept TAB before Qt uses it for focus
+        if event.type() == QEvent.Type.KeyPress and event.key() == Qt.Key.Key_Tab:
+            if self.state == "terminal":
+                self._handle_tab_complete()
+                return True
+        return super().event(event)
+
     def keyPressEvent(self, event: QKeyEvent):
         if self.state != "terminal":
             return
@@ -165,12 +179,14 @@ class ConsoleWidget(QWidget):
                 after = self.current_input[self.cursor_pos:]
                 self.current_input = before + after
                 self.cursor_pos -= 1
+            self._tab_completions = []
             self.screen.update()
         elif key == Qt.Key.Key_Delete:
             if self.cursor_pos < len(self.current_input):
                 before = self.current_input[:self.cursor_pos]
                 after = self.current_input[self.cursor_pos + 1:]
                 self.current_input = before + after
+            self._tab_completions = []
             self.screen.update()
         elif key == Qt.Key.Key_Left:
             if self.cursor_pos > 0:
@@ -190,13 +206,18 @@ class ConsoleWidget(QWidget):
             self._history_up()
         elif key == Qt.Key.Key_Down:
             self._history_down()
+        elif key == Qt.Key.Key_Tab:
+            self._handle_tab_complete()
+            return
         else:
             text = event.text()
-            if text and text.isprintable():
+            if text and text.isprintable() and text != '\t':
                 before = self.current_input[:self.cursor_pos]
                 after = self.current_input[self.cursor_pos:]
                 self.current_input = before + text + after
                 self.cursor_pos += len(text)
+                # reset tab state on any typing
+                self._tab_completions = []
                 self.screen.update()
 
     def _execute_command(self):
@@ -240,6 +261,136 @@ class ConsoleWidget(QWidget):
             self.current_input = ""
             self.cursor_pos = 0
             self.screen.update()
+
+    def _handle_tab_complete(self):
+        before_cursor = self.current_input[:self.cursor_pos]
+
+        # check if we're continuing prev tab cycle
+        # (same prefix position and we have completions)
+        if (self._tab_completions and
+            self._tab_prefix_start < len(before_cursor)):
+
+            # check if current text matches one of our completions
+            current_word = before_cursor[self._tab_prefix_start:]
+            if current_word in self._tab_completions:
+                # cycle to next
+                self._tab_index = (self._tab_index + 1) % len(self._tab_completions)
+                completion = self._tab_completions[self._tab_index]
+
+                after_cursor = self.current_input[self.cursor_pos:]
+                self.current_input = before_cursor[:self._tab_prefix_start] + completion + after_cursor
+                self.cursor_pos = self._tab_prefix_start + len(completion)
+                self.screen.update()
+                return
+
+        # new tab completion - find completions
+        parts = before_cursor.split()
+
+        last_space = before_cursor.rfind(' ')
+        if last_space == -1:
+            # no space = completing command
+            prefix = before_cursor
+            prefix_start = 0
+            completions = self._get_command_completions(prefix)
+        else:
+            # after space = completing argument
+            prefix = before_cursor[last_space + 1:]
+            prefix_start = last_space + 1
+
+            cmd = parts[0] if parts else ""
+            completions = self._get_argument_completions(cmd, prefix)
+
+        if not completions:
+            self._tab_completions = []
+            return
+
+        # save state for cycling
+        self._tab_completions = completions
+        self._tab_index = 0
+        self._tab_prefix_start = prefix_start
+        self._tab_original_prefix = prefix
+
+        completion = completions[0]
+
+        after_cursor = self.current_input[self.cursor_pos:]
+        self.current_input = before_cursor[:prefix_start] + completion + after_cursor
+        self.cursor_pos = prefix_start + len(completion)
+        self.screen.update()
+
+    def _get_command_completions(self, prefix: str) -> list:
+        # only commands when at start of line
+        commands = [
+            "help", "pwd", "ls", "cd", "cat", "decode", "sudo",
+            "clear", "cowsay", "ip"
+        ]
+        return sorted([c for c in commands if c.startswith(prefix)])
+
+    def _get_argument_completions(self, cmd: str, prefix: str) -> list:
+        # commands that take file/dir arguments
+        path_commands = ["cd", "ls", "cat", "sudo"]
+
+        if cmd in path_commands:
+            return self._get_path_completions(prefix)
+        elif cmd == "decode":
+            # decode takes type as first arg
+            types = ["base64", "hex", "rot13"]
+            return sorted([t for t in types if t.startswith(prefix)])
+        elif cmd == "ip":
+            # ip takes 'a' as argument
+            args = ["a"]
+            return [a for a in args if a.startswith(prefix)]
+
+        # for other commands, try paths anyway
+        return self._get_path_completions(prefix)
+
+    def _get_path_completions(self, prefix: str) -> list:
+        try:
+            current_path = self.console_system.filesystem.current_path
+
+            # figure out dir to list and what prefix to match
+            if '/' in prefix:
+                dir_part = prefix.rsplit('/', 1)[0]
+                name_prefix = prefix.rsplit('/', 1)[1]
+                if dir_part == '':
+                    dir_part = '/'
+            else:
+                dir_part = '.'
+                name_prefix = prefix
+
+            # resolve the directory path
+            if dir_part == '.':
+                resolved_dir = current_path
+            elif dir_part == '..':
+                resolved_dir = self.console_system.filesystem.resolve_path('..')
+            elif dir_part.startswith('/'):
+                resolved_dir = dir_part
+            elif dir_part.startswith('~'):
+                resolved_dir = dir_part.replace('~', '/home/pablo', 1)
+            else:
+                resolved_dir = current_path + '/' + dir_part
+
+            # never show hidden files in autocomplete
+            items = self.console_system.filesystem.list_dir(resolved_dir, show_hidden=False)
+
+            completions = []
+            for item in items:
+                if item['name'].startswith(name_prefix):
+                    name = item['name']
+                    if item['type'] == 'dir':
+                        name += '/'
+                    # rebuild full path if needed
+                    if '/' in prefix:
+                        completions.append(dir_part + '/' + name)
+                    else:
+                        completions.append(name)
+
+            return sorted(completions)
+        except:
+            pass
+
+        return []
+
+        return []
 
     def mousePressEvent(self, event):
         if self.state == "terminal":

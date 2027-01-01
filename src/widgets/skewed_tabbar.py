@@ -23,14 +23,26 @@ class SkewedTabBar(QTabBar):
     def _draw_tab(self, p, idx):
         rect = self.tabRect(idx)
         current = idx == self.currentIndex()
+        is_last_tab = idx == self.count() - 1
 
         # make parallelogram shape
         path = QPainterPath()
-        path.moveTo(rect.left() + self.skew, rect.top())
-        path.lineTo(rect.right() + self.skew, rect.top())
-        path.lineTo(rect.right(), rect.bottom())
-        path.lineTo(rect.left(), rect.bottom())
-        path.closeSubpath()
+
+        if is_last_tab:
+            # Last tab (TERMINAL) - skew at the end
+            path.moveTo(rect.left() + self.skew, rect.top())
+            path.lineTo(rect.right() + self.skew, rect.top())
+            path.lineTo(rect.right() + self.skew, rect.bottom())
+            path.lineTo(rect.left(), rect.bottom())
+            path.closeSubpath()
+        else:
+            # Regular tabs
+            path.moveTo(rect.left() + self.skew, rect.top())
+            path.lineTo(rect.right() + self.skew, rect.top())
+            path.lineTo(rect.right(), rect.bottom())
+            path.lineTo(rect.left(), rect.bottom())
+            path.closeSubpath()
+
         if current:
             p.fillPath(path, QColor(ACCENT_CYAN))
             p.setPen(QPen(QColor(ACCENT_CYAN), 2))
@@ -47,7 +59,7 @@ class SkewedTabBar(QTabBar):
         font.setBold(current)
         font.setPixelSize(25)
         p.setFont(font)
-        text_rect = rect.adjusted(self.skew // 2, 0, self.skew // 2, 0)
+        text_rect = rect.adjusted(self.skew // 2, 0, self.skew // 2 if not is_last_tab else self.skew, 0)
         p.drawText(text_rect, Qt.AlignmentFlag.AlignCenter, self.tabText(idx))
 
     def tabSizeHint(self, idx):

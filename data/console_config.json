@@ -19,7 +19,7 @@
       "ip": "10.0.0.42",
       "mask": "255.255.255.0",
       "status": "UP",
-      "mac": "43:4c:4f:53:45:54"
+      "mac": "43:4c:30:53:33:33:54"
     },
     {
       "id": 3,
@@ -27,7 +27,7 @@
       "ip": "10.0.0.13",
       "mask": "255.255.255.0",
       "status": "UP",
-      "mac": "4d:59:53:45:41:54"
+      "mac": "4d:37:53:33:34:54"
     },
     {
       "id": 4,
@@ -35,7 +35,7 @@
       "ip": "10.0.0.28",
       "mask": "255.255.255.0",
       "status": "UP",
-      "mac": "54:4f:49:4c:45:54"
+      "mac": "43:33:31:31:31:34:52"
     },
     {
       "id": 5,
@@ -43,14 +43,14 @@
       "ip": "10.0.0.77",
       "mask": "255.255.255.0",
       "status": "UP",
-      "mac": "43:45:4c:4c:41:52"
+      "mac": "54:30:31:4c:33:54"
     }
   ],
   "protected_files": {
-    "/home/pablo/documents/softworkplace.txt": "MYSEAT",
-    "/home/pablo/documents/thinkingroom.txt": "TOILET",
-    "/home/pablo/games/.saves/underworld.txt": "CELLAR",
-    "/home/pablo/downloads/.trash/witchparking.txt": "CLOSET"
+    "/home/pablo/documents/softworkplace.txt": "M7S34T",
+    "/home/pablo/documents/thinkingroom.txt": "T01L3T",
+    "/home/pablo/games/.saves/underworld.txt": "C31114R",
+    "/home/pablo/downloads/.trash/witchparking.txt": "CL0S33T"
   },
   "sudo_files": []
 }
